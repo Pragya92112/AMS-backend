@@ -1,0 +1,34 @@
+﻿using AssetManagementSystemAPIs.Entities;
+using AssetManagementSystemAPIs.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+
+namespace AssetManagementSystemAPIs.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class RoleMenuPermissionController : ControllerBase
+    {
+        private readonly IRoleMenuPermissionService _service;
+
+        public RoleMenuPermissionController(IRoleMenuPermissionService service)
+        {
+            _service = service;
+        }
+
+        [HttpGet("GetByRole/{roleId}")]
+        public IActionResult GetByRole(int roleId)
+        {
+            var result = _service.GetPermissionsByRole(roleId);
+            return Ok(result);
+        }
+
+        [HttpPost("UpdatePermissions/{roleId}")]
+        public IActionResult UpdatePermissions(int roleId, [FromBody] List<RoleMenuPermission> permissions)
+        {
+            var result = _service.UpdatePermissions(roleId, permissions);
+            return result ? Ok("Permissions updated successfully") : BadRequest("Failed to update permissions");
+        }
+    }
+}
+//Ujjwal
