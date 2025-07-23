@@ -1,6 +1,8 @@
 ﻿using AssetManagementSystemAPIs.Entities;
 using AssetManagementSystemAPIs.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace AssetManagementSystemAPIs.Controllers
 {
@@ -57,17 +59,18 @@ namespace AssetManagementSystemAPIs.Controllers
             return result ? Ok("Menu Deleted Successfully") : BadRequest("Failed to delete Menu");
         }
 
-
+        [Authorize]
         [HttpGet("GetLoggedInUserMenu")]
         public IActionResult GetLoggedInUserMenu()
         {
-            var roleClaim = HttpContext.User.FindFirst("role");
+            var roleClaim = HttpContext.User.FindFirst(ClaimTypes.Role);
             if (roleClaim == null) return Unauthorized("Invalid token - role missing");
 
             int roleId = Convert.ToInt32(roleClaim.Value);
             var menuList = _menuService.GetUserMenus(roleId);
             return Ok(menuList);
         }
+
 
     }
 }

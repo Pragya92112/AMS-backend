@@ -51,7 +51,7 @@ namespace AssetManagementSystemAPIs.Services
     {
         new Claim(ClaimTypes.NameIdentifier, user.ID.ToString()),
         new Claim(ClaimTypes.Email, user.Email),
-        new Claim("role", user.RoleID.ToString()) // ✅ Custom claim for role
+        new Claim(ClaimTypes.Role, user.RoleID.ToString()) // ✅ This is important
     };
 
             var tokenDescriptor = new SecurityTokenDescriptor
@@ -64,6 +64,7 @@ namespace AssetManagementSystemAPIs.Services
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
+
 
     }
 }
