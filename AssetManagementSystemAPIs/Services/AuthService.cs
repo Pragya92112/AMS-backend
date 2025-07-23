@@ -48,11 +48,11 @@ namespace AssetManagementSystemAPIs.Services
             var key = Encoding.ASCII.GetBytes(_configuration["Jwt:SecretKey"]);
 
             var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.ID.ToString()),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.RoleID.ToString())
-            };
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.ID.ToString()),
+        new Claim(ClaimTypes.Email, user.Email),
+        new Claim("role", user.RoleID.ToString()) // ✅ Custom claim for role
+    };
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -60,9 +60,11 @@ namespace AssetManagementSystemAPIs.Services
                 Expires = DateTime.UtcNow.AddHours(8),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
             };
+
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
+
     }
 }
 
