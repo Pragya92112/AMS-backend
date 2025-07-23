@@ -59,11 +59,10 @@ namespace AssetManagementSystemAPIs.Controllers
             return result ? Ok("Menu Deleted Successfully") : BadRequest("Failed to delete Menu");
         }
 
-        [Authorize]
         [HttpGet("GetLoggedInUserMenu")]
         public IActionResult GetLoggedInUserMenu()
         {
-            var roleClaim = HttpContext.User.FindFirst(ClaimTypes.Role);
+            var roleClaim = HttpContext.User.FindFirst(ClaimTypes.Role); // Use ClaimTypes.Role instead of "role"
             if (roleClaim == null) return Unauthorized("Invalid token - role missing");
 
             int roleId = Convert.ToInt32(roleClaim.Value);

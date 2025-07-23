@@ -1,4 +1,5 @@
-﻿using AssetManagementSystemAPIs.Entities;
+﻿using AssetManagementSystemAPIs.DTOs;
+using AssetManagementSystemAPIs.Entities;
 using AssetManagementSystemAPIs.Interfaces;
 using Microsoft.Extensions.Configuration;
 using MySql.Data.MySqlClient;
@@ -111,9 +112,10 @@ namespace AssetManagementSystemAPIs.Services
         }
 
 
-        public IEnumerable<MenuMaster> GetUserMenus(int roleId)
+        public IEnumerable<MenuDto> GetUserMenus(int roleId)
         {
-            var menus = new List<MenuMaster>();
+            var flatMenus = new List<MenuDto>();
+
             using var conn = new MySqlConnection(_connStr);
             string query = @"SELECT m.* FROM MenuMaster m
                      INNER JOIN RoleMenuPermission p ON m.ID = p.MenuID
@@ -122,10 +124,11 @@ namespace AssetManagementSystemAPIs.Services
             using var cmd = new MySqlCommand(query, conn);
             cmd.Parameters.AddWithValue("@RoleID", roleId);
             conn.Open();
+
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
-                menus.Add(new MenuMaster
+                flatMenus.Add(new MenuDto
                 {
                     ID = Convert.ToInt32(reader["ID"]),
                     MenuName = reader["MenuName"].ToString(),
@@ -136,7 +139,19 @@ namespace AssetManagementSystemAPIs.Services
                     IsActive = Convert.ToBoolean(reader["IsActive"])
                 });
             }
-            return menus;
+
+            // Build nested menu
+            var menuDict = flatMenus.ToDictionary(m => m.ID, m => m);
+
+            foreach (var menu in flatMenus)
+            {
+                if (menu.ParentID != 0 && menuDict.ContainsKey(menu.ParentID))
+                {
+                    menuDict[menu.ParentID].Children.Add(menu);
+                }
+            }
+
+            return flatMenus.Where(m => m.ParentID == 0).OrderBy(m => m.DisplayOrder).ToList();
         }
 
     }
