@@ -5,7 +5,7 @@ using MySql.Data.MySqlClient;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-
+using Newtonsoft.Json;
 namespace AssetManagementSystemAPIs.Services
 {
     public class AuthService : IAuthService
@@ -47,11 +47,15 @@ namespace AssetManagementSystemAPIs.Services
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(_configuration["Jwt:SecretKey"]);
 
+            var permissions = GetRolePermissions(user.RoleID);
+            var permissionsJson = JsonConvert.SerializeObject(permissions);
+
             var claims = new List<Claim>
     {
         new Claim(ClaimTypes.NameIdentifier, user.ID.ToString()),
         new Claim(ClaimTypes.Email, user.Email),
-        new Claim(ClaimTypes.Role, user.RoleID.ToString()) // ✅ This is important
+        new Claim(ClaimTypes.Role, user.RoleID.ToString()),
+        new Claim("Permissions", permissionsJson) // ✅ Add permission list to token
     };
 
             var tokenDescriptor = new SecurityTokenDescriptor
@@ -64,6 +68,41 @@ namespace AssetManagementSystemAPIs.Services
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
+
+
+
+
+
+        public List<RolePermissionWithMenuNameDTO> GetRolePermissions(int roleId)
+        {
+            var permissions = new List<RolePermissionWithMenuNameDTO>();
+
+            using var conn = new MySqlConnection(_connStr);
+            using var cmd = new MySqlCommand(@"
+        SELECT mm.MenuName, rmp.CanView, rmp.CanAdd, rmp.CanEdit, rmp.CanDelete
+        FROM RoleMenuPermission rmp
+        INNER JOIN MenuMaster mm ON rmp.MenuID = mm.ID
+        WHERE rmp.RoleID = @RoleID", conn);
+
+            cmd.Parameters.AddWithValue("@RoleID", roleId);
+            conn.Open();
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                permissions.Add(new RolePermissionWithMenuNameDTO
+                {
+                    MenuName = reader["MenuName"].ToString(),
+                    CanView = Convert.ToBoolean(reader["CanView"]),
+                    CanAdd = Convert.ToBoolean(reader["CanAdd"]),
+                    CanEdit = Convert.ToBoolean(reader["CanEdit"]),
+                    CanDelete = Convert.ToBoolean(reader["CanDelete"])
+                });
+            }
+
+            return permissions;
+        }
+
 
 
     }

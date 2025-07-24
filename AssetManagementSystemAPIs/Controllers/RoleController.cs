@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using AssetManagementSystemAPIs.Interfaces;
 using AssetManagementSystemAPIs.Entities;
+using AssetManagementSystemAPIs.Helpers;
 
 namespace AssetManagementSystemAPIs.Controllers
 {
@@ -16,6 +17,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("GetAllRoles")]
+        [PermissionAuthorize("Role", "View")]
         public IActionResult GetAllRoles()
         {
             var roles = _roleService.GetAllRoles();
@@ -23,6 +25,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("GetRoleById/{id}")]
+        [PermissionAuthorize("Role", "View")]
         public IActionResult GetRoleById(int id)
         {
             var role = _roleService.GetRoleById(id);
@@ -32,6 +35,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpPost("AddRole")]
+        [PermissionAuthorize("Role", "Add")]
         public IActionResult AddRole([FromBody] Role role)
         {
             if (string.IsNullOrWhiteSpace(role.RoleName))
@@ -44,6 +48,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpPut("UpdateRole")]
+        [PermissionAuthorize("Role", "Edit")]
         public IActionResult UpdateRole([FromBody] Role role)
         {
             if (role.ID <= 0)
@@ -56,6 +61,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpDelete("DeleteRole/{id}")]
+        [PermissionAuthorize("Role", "Delete")]
         public IActionResult DeleteRole(int id)
         {
             bool result = _roleService.DeleteRole(id);
@@ -65,4 +71,3 @@ namespace AssetManagementSystemAPIs.Controllers
         }
     }
 }
-//Ujjwal

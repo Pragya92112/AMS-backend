@@ -1,6 +1,6 @@
 ﻿using AssetManagementSystemAPIs.Entities;
+using AssetManagementSystemAPIs.Helpers;
 using AssetManagementSystemAPIs.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -18,6 +18,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("GetAllMenus")]
+        [PermissionAuthorize("Menu", "View")]
         public IActionResult GetAllMenus()
         {
             var menus = _menuService.GetAllMenus();
@@ -25,6 +26,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("GetMenuById/{id}")]
+        [PermissionAuthorize("Menu", "View")]
         public IActionResult GetMenuById(int id)
         {
             var menu = _menuService.GetMenuById(id);
@@ -33,6 +35,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpPost("AddMenu")]
+        [PermissionAuthorize("Menu", "Add")]
         public IActionResult AddMenu([FromBody] MenuMaster menu)
         {
             if (string.IsNullOrWhiteSpace(menu.MenuName))
@@ -43,6 +46,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpPut("UpdateMenu")]
+        [PermissionAuthorize("Menu", "Edit")]
         public IActionResult UpdateMenu([FromBody] MenuMaster menu)
         {
             if (menu.ID <= 0)
@@ -53,6 +57,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpDelete("DeleteMenu/{id}")]
+        [PermissionAuthorize("Menu", "Delete")]
         public IActionResult DeleteMenu(int id)
         {
             var result = _menuService.DeleteMenu(id);
@@ -62,16 +67,12 @@ namespace AssetManagementSystemAPIs.Controllers
         [HttpGet("GetLoggedInUserMenu")]
         public IActionResult GetLoggedInUserMenu()
         {
-            var roleClaim = HttpContext.User.FindFirst(ClaimTypes.Role); // Use ClaimTypes.Role instead of "role"
+            var roleClaim = HttpContext.User.FindFirst(ClaimTypes.Role);
             if (roleClaim == null) return Unauthorized("Invalid token - role missing");
 
             int roleId = Convert.ToInt32(roleClaim.Value);
             var menuList = _menuService.GetUserMenus(roleId);
             return Ok(menuList);
         }
-
-
     }
 }
-
-//Ujjwal

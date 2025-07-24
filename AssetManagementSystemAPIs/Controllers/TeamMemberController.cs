@@ -1,4 +1,5 @@
 ﻿using AssetManagementSystemAPIs.Entities;
+using AssetManagementSystemAPIs.Helpers;
 using AssetManagementSystemAPIs.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,6 +17,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("GetAll")]
+        [PermissionAuthorize("TeamMember", "View")]
         public IActionResult GetAll()
         {
             var data = _service.GetAllUsers();
@@ -23,6 +25,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("Get/{id}")]
+        [PermissionAuthorize("TeamMember", "View")]
         public IActionResult Get(int id)
         {
             var data = _service.GetUserById(id);
@@ -31,24 +34,29 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpPost("Add")]
+        [PermissionAuthorize("TeamMember", "Add")]
         public IActionResult Add([FromBody] TeamMember user)
         {
-            if (string.IsNullOrEmpty(user.Email)) return BadRequest("Email is required");
+            if (string.IsNullOrEmpty(user.Email))
+                return BadRequest("Email is required");
 
             var result = _service.AddUser(user);
             return result ? Ok("User added successfully") : BadRequest("Failed to add user");
         }
 
         [HttpPut("Update")]
+        [PermissionAuthorize("TeamMember", "Edit")]
         public IActionResult Update([FromBody] TeamMember user)
         {
-            if (user.ID <= 0) return BadRequest("Invalid User ID");
+            if (user.ID <= 0)
+                return BadRequest("Invalid User ID");
 
             var result = _service.UpdateUser(user);
             return result ? Ok("User updated successfully") : BadRequest("Failed to update user");
         }
 
         [HttpDelete("Delete/{id}")]
+        [PermissionAuthorize("TeamMember", "Delete")]
         public IActionResult Delete(int id)
         {
             var result = _service.DeleteUser(id);

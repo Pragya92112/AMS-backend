@@ -19,11 +19,22 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult Login([FromBody] LoginModel login)
         {
             var user = _authService.Authenticate(login.Email, login.Password);
-            if (user == null) return Unauthorized("Invalid credentials");
+            if (user == null)
+                return Unauthorized("Invalid credentials");
 
             var token = _authService.GenerateJwtToken(user);
-            return Ok(new { Token = token, user.ID, user.FirstName, user.RoleID });
+            var permissions = _authService.GetRolePermissions(user.RoleID); // 👈 fetch permissions separately
+
+            return Ok(new
+            {
+                Token = token,
+                user.ID,
+                user.FirstName,
+                user.RoleID,
+                Permissions = permissions
+            });
         }
+
     }
 
     public class LoginModel
