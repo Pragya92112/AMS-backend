@@ -23,8 +23,12 @@ namespace AssetManagementSystemAPIs.Helpers
 
             if (permissionService == null || !permissionService.HasPermission(context.HttpContext, _menuName, _action))
             {
-                context.Result = new ForbidResult("Access denied: missing permission.");
+                context.Result = new JsonResult(new { message = "Access denied: missing permission." })
+                {
+                    StatusCode = StatusCodes.Status403Forbidden
+                };
             }
         }
+
     }
 }
