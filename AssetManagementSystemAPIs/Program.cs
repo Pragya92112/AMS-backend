@@ -63,6 +63,7 @@ builder.Services.AddScoped<IMenuService, MenuService>();
 builder.Services.AddScoped<IRoleMenuPermissionService, RoleMenuPermissionService>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
+builder.Services.AddScoped<IAssetCategoryService, AssetCategoryService>();
 
 
 // 🌐 Enable CORS
