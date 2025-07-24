@@ -65,6 +65,7 @@ builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddScoped<IAssetCategoryService, AssetCategoryService>();
 builder.Services.AddScoped<IConditionService, ConditionService>();
+builder.Services.AddScoped<ILocationService, LocationService>();
 
 
 
