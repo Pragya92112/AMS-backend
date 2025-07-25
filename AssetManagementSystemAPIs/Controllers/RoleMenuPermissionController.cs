@@ -37,6 +37,29 @@ namespace AssetManagementSystemAPIs.Controllers
             var result = _service.GetRoleMenuPermissionsWithMenuNames(roleId);
             return Ok(result);
         }
+
+        [HttpPost("SavePermissionView/{roleId}")]
+        public IActionResult SavePermissionView(int roleId, [FromBody] List<RoleMenuPermissionView> permissionViews)
+        {
+            var newPermissions = new List<RoleMenuPermission>();
+
+            foreach (var item in permissionViews)
+            {
+                newPermissions.Add(new RoleMenuPermission
+                {
+                    RoleID = roleId,
+                    MenuID = item.MenuID,
+                    CanView = item.CanView,
+                    CanAdd = item.CanAdd,
+                    CanEdit = item.CanEdit,
+                    CanDelete = item.CanDelete
+                });
+            }
+
+            var result = _service.UpdatePermissions(roleId, newPermissions);
+            return result ? Ok("Permissions updated successfully") : BadRequest("Failed to update permissions");
+        }
+
     }
 }
 //Ujjwal
