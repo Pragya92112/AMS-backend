@@ -22,7 +22,7 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetAllMenus()
         {
             var menus = _menuService.GetAllMenus();
-            return Ok(new { success = true, data = menus });
+            return Ok(menus);
         }
 
         [HttpGet("GetMenuById/{id}")]
@@ -30,10 +30,8 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetMenuById(int id)
         {
             var menu = _menuService.GetMenuById(id);
-            if (menu == null)
-                return NotFound(new { success = false, message = "Menu not found" });
-
-            return Ok(new { success = true, data = menu });
+            if (menu == null) return NotFound("Menu not found");
+            return Ok(menu);
         }
 
         [HttpPost("AddMenu")]
@@ -41,12 +39,10 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult AddMenu([FromBody] MenuMaster menu)
         {
             if (string.IsNullOrWhiteSpace(menu.MenuName))
-                return BadRequest(new { success = false, message = "Menu Name is required" });
+                return BadRequest("Menu Name is required");
 
             var result = _menuService.AddMenu(menu);
-            return result
-                ? Ok(new { success = true, message = "Menu added successfully" })
-                : BadRequest(new { success = false, message = "Failed to add menu" });
+            return result ? Ok("Menu Added Successfully") : BadRequest("Failed to add Menu");
         }
 
         [HttpPut("UpdateMenu")]
@@ -54,12 +50,10 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult UpdateMenu([FromBody] MenuMaster menu)
         {
             if (menu.ID <= 0)
-                return BadRequest(new { success = false, message = "Invalid Menu ID" });
+                return BadRequest("Invalid Menu ID");
 
             var result = _menuService.UpdateMenu(menu);
-            return result
-                ? Ok(new { success = true, message = "Menu updated successfully" })
-                : BadRequest(new { success = false, message = "Failed to update menu" });
+            return result ? Ok("Menu Updated Successfully") : BadRequest("Failed to update Menu");
         }
 
         [HttpDelete("DeleteMenu/{id}")]
@@ -67,22 +61,18 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult DeleteMenu(int id)
         {
             var result = _menuService.DeleteMenu(id);
-            return result
-                ? Ok(new { success = true, message = "Menu deleted successfully" })
-                : BadRequest(new { success = false, message = "Failed to delete menu" });
+            return result ? Ok("Menu Deleted Successfully") : BadRequest("Failed to delete Menu");
         }
 
         [HttpGet("GetLoggedInUserMenu")]
         public IActionResult GetLoggedInUserMenu()
         {
             var roleClaim = HttpContext.User.FindFirst(ClaimTypes.Role);
-            if (roleClaim == null)
-                return Unauthorized(new { success = false, message = "Invalid token - role missing" });
+            if (roleClaim == null) return Unauthorized("Invalid token - role missing");
 
             int roleId = Convert.ToInt32(roleClaim.Value);
             var menuList = _menuService.GetUserMenus(roleId);
-            return Ok(new { success = true, data = menuList });
+            return Ok(menuList);
         }
     }
 }
-//Ujjwal
