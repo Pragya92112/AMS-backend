@@ -106,12 +106,29 @@ namespace AssetManagementSystemAPIs.Services
 
         public bool DeleteLocation(int id)
         {
-            using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE Location SET IsActive = FALSE WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
-            conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            try
+            {
+                using (var conn = new MySqlConnection(_connStr))
+                {
+                    conn.Open();
+
+                    using (var cmd = new MySqlCommand("DELETE FROM Location WHERE ID = @ID", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@ID", id);
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        return rowsAffected > 0;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Optionally log the exception
+                // _logger.LogError(ex, $"Error deleting location with ID: {id}", ex);
+                throw;
+            }
         }
+
     }
 }
 
