@@ -21,7 +21,7 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetAllRoles()
         {
             var roles = _roleService.GetAllRoles();
-            return Ok(new { success = true, data = roles });
+            return Ok(roles);
         }
 
         [HttpGet("GetRoleById/{id}")]
@@ -30,9 +30,8 @@ namespace AssetManagementSystemAPIs.Controllers
         {
             var role = _roleService.GetRoleById(id);
             if (role == null)
-                return NotFound(new { success = false, message = "Role not found" });
-
-            return Ok(new { success = true, data = role });
+                return NotFound("Role not found");
+            return Ok(role);
         }
 
         [HttpPost("AddRole")]
@@ -40,12 +39,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult AddRole([FromBody] Role role)
         {
             if (string.IsNullOrWhiteSpace(role.RoleName))
-                return BadRequest(new { success = false, message = "Role name is required" });
+                return BadRequest("Role name is required");
 
             bool result = _roleService.AddRole(role);
-            return result
-                ? Ok(new { success = true, message = "Role added successfully" })
-                : BadRequest(new { success = false, message = "Failed to add role" });
+            if (result)
+                return Ok("Role added successfully");
+            return BadRequest("Failed to add role");
         }
 
         [HttpPut("UpdateRole")]
@@ -53,12 +52,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult UpdateRole([FromBody] Role role)
         {
             if (role.ID <= 0)
-                return BadRequest(new { success = false, message = "Invalid Role ID" });
+                return BadRequest("Invalid Role ID");
 
             bool result = _roleService.UpdateRole(role);
-            return result
-                ? Ok(new { success = true, message = "Role updated successfully" })
-                : BadRequest(new { success = false, message = "Failed to update role" });
+            if (result)
+                return Ok("Role updated successfully");
+            return BadRequest("Failed to update role");
         }
 
         [HttpDelete("DeleteRole/{id}")]
@@ -66,9 +65,9 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult DeleteRole(int id)
         {
             bool result = _roleService.DeleteRole(id);
-            return result
-                ? Ok(new { success = true, message = "Role deleted successfully" })
-                : BadRequest(new { success = false, message = "Failed to delete role" });
+            if (result)
+                return Ok("Role deleted successfully");
+            return BadRequest("Failed to delete role");
         }
     }
 }
