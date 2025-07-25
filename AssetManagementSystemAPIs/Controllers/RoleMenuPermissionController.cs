@@ -20,23 +20,22 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetByRole(int roleId)
         {
             var result = _service.GetPermissionsByRole(roleId);
-            return Ok(new { success = true, data = result });
+            return Ok(result);
         }
 
         [HttpPost("UpdatePermissions/{roleId}")]
         public IActionResult UpdatePermissions(int roleId, [FromBody] List<RoleMenuPermission> permissions)
         {
             var result = _service.UpdatePermissions(roleId, permissions);
-            return result
-                ? Ok(new { success = true, message = "Permissions updated successfully" })
-                : BadRequest(new { success = false, message = "Failed to update permissions" });
+            return result ? Ok("Permissions updated successfully") : BadRequest("Failed to update permissions");
         }
 
+        // ✅ New Method: Get Menus with Permission Flags and Names for UI
         [HttpGet("GetPermissionView/{roleId}")]
         public IActionResult GetPermissionView(int roleId)
         {
             var result = _service.GetRoleMenuPermissionsWithMenuNames(roleId);
-            return Ok(new { success = true, data = result });
+            return Ok(result);
         }
 
         [HttpPut("UpdatePermissionView/{roleId}")]
@@ -58,10 +57,10 @@ namespace AssetManagementSystemAPIs.Controllers
             }
 
             var result = _service.UpdatePermissions(roleId, newPermissions);
-            return result
-                ? Ok(new { success = true, message = "Permissions updated successfully" })
-                : BadRequest(new { success = false, message = "Failed to update permissions" });
+            return result ? Ok("Permissions updated successfully") : BadRequest("Failed to update permissions");
         }
+
+
     }
 }
 //Ujjwal
