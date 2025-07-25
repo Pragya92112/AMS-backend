@@ -67,6 +67,7 @@ builder.Services.AddScoped<IAssetCategoryService, AssetCategoryService>();
 builder.Services.AddScoped<IConditionService, ConditionService>();
 builder.Services.AddScoped<ILocationService, LocationService>();
 builder.Services.AddScoped<ISubLocationService, SubLocationService>();
+builder.Services.AddScoped<IFinancialYearService, FinancialYearService>();
 
 
 
