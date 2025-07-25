@@ -21,7 +21,7 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetAll()
         {
             var data = _service.GetAllUsers();
-            return Ok(data);
+            return Ok(new { success = true, data });
         }
 
         [HttpGet("Get/{id}")]
@@ -29,8 +29,10 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult Get(int id)
         {
             var data = _service.GetUserById(id);
-            if (data == null) return NotFound("User not found");
-            return Ok(data);
+            if (data == null)
+                return NotFound(new { success = false, message = "User not found" });
+
+            return Ok(new { success = true, data });
         }
 
         [HttpPost("Add")]
@@ -38,10 +40,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult Add([FromBody] TeamMember user)
         {
             if (string.IsNullOrEmpty(user.Email))
-                return BadRequest("Email is required");
+                return BadRequest(new { success = false, message = "Email is required" });
 
             var result = _service.AddUser(user);
-            return result ? Ok("User added successfully") : BadRequest("Failed to add user");
+            return result
+                ? Ok(new { success = true, message = "User added successfully" })
+                : BadRequest(new { success = false, message = "Failed to add user" });
         }
 
         [HttpPut("Update")]
@@ -49,10 +53,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult Update([FromBody] TeamMember user)
         {
             if (user.ID <= 0)
-                return BadRequest("Invalid User ID");
+                return BadRequest(new { success = false, message = "Invalid User ID" });
 
             var result = _service.UpdateUser(user);
-            return result ? Ok("User updated successfully") : BadRequest("Failed to update user");
+            return result
+                ? Ok(new { success = true, message = "User updated successfully" })
+                : BadRequest(new { success = false, message = "Failed to update user" });
         }
 
         [HttpDelete("Delete/{id}")]
@@ -60,7 +66,10 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult Delete(int id)
         {
             var result = _service.DeleteUser(id);
-            return result ? Ok("User deleted successfully") : BadRequest("Failed to delete user");
+            return result
+                ? Ok(new { success = true, message = "User deleted successfully" })
+                : BadRequest(new { success = false, message = "Failed to delete user" });
         }
     }
 }
+//Ujjwal

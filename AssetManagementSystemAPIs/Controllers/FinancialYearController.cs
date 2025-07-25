@@ -21,7 +21,7 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetAllFinancialYears()
         {
             var years = _financialYearService.GetAllFinancialYears();
-            return Ok(years);
+            return Ok(new { success = true, data = years });
         }
 
         [HttpGet("GetFinancialYearById/{id}")]
@@ -30,8 +30,9 @@ namespace AssetManagementSystemAPIs.Controllers
         {
             var year = _financialYearService.GetFinancialYearById(id);
             if (year == null)
-                return NotFound("Financial Year not found");
-            return Ok(year);
+                return NotFound(new { success = false, message = "Financial Year not found" });
+
+            return Ok(new { success = true, data = year });
         }
 
         [HttpPost("AddFinancialYear")]
@@ -39,12 +40,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult AddFinancialYear([FromBody] FinancialYear year)
         {
             if (string.IsNullOrWhiteSpace(year.FinancialYearName))
-                return BadRequest("Financial Year name is required");
+                return BadRequest(new { success = false, message = "Financial Year name is required" });
 
             bool result = _financialYearService.AddFinancialYear(year);
-            if (result)
-                return Ok("Financial Year added successfully");
-            return BadRequest("Failed to add Financial Year");
+            return result
+                ? Ok(new { success = true, message = "Financial Year added successfully" })
+                : BadRequest(new { success = false, message = "Failed to add Financial Year" });
         }
 
         [HttpPut("UpdateFinancialYear")]
@@ -52,12 +53,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult UpdateFinancialYear([FromBody] FinancialYear year)
         {
             if (year.ID <= 0)
-                return BadRequest("Invalid Financial Year ID");
+                return BadRequest(new { success = false, message = "Invalid Financial Year ID" });
 
             bool result = _financialYearService.UpdateFinancialYear(year);
-            if (result)
-                return Ok("Financial Year updated successfully");
-            return BadRequest("Failed to update Financial Year");
+            return result
+                ? Ok(new { success = true, message = "Financial Year updated successfully" })
+                : BadRequest(new { success = false, message = "Failed to update Financial Year" });
         }
 
         [HttpDelete("DeleteFinancialYear/{id}")]
@@ -65,12 +66,10 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult DeleteFinancialYear(int id)
         {
             bool result = _financialYearService.DeleteFinancialYear(id);
-            if (result)
-                return Ok("Financial Year deleted successfully");
-            return BadRequest("Failed to delete Financial Year");
+            return result
+                ? Ok(new { success = true, message = "Financial Year deleted successfully" })
+                : BadRequest(new { success = false, message = "Failed to delete Financial Year" });
         }
     }
 }
-
-
-//pragya
+//Pragya

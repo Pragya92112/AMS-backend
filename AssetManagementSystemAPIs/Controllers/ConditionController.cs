@@ -21,7 +21,7 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetAllConditions()
         {
             var conditions = _conditionService.GetAllConditions();
-            return Ok(conditions);
+            return Ok(new { success = true, data = conditions });
         }
 
         [HttpGet("GetConditionById/{id}")]
@@ -30,8 +30,9 @@ namespace AssetManagementSystemAPIs.Controllers
         {
             var condition = _conditionService.GetConditionById(id);
             if (condition == null)
-                return NotFound("Condition not found");
-            return Ok(condition);
+                return NotFound(new { success = false, message = "Condition not found" });
+
+            return Ok(new { success = true, data = condition });
         }
 
         [HttpPost("AddCondition")]
@@ -39,12 +40,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult AddCondition([FromBody] Condition condition)
         {
             if (string.IsNullOrWhiteSpace(condition.Name))
-                return BadRequest("Condition name is required");
+                return BadRequest(new { success = false, message = "Condition name is required" });
 
             bool result = _conditionService.AddCondition(condition);
-            if (result)
-                return Ok("Condition added successfully");
-            return BadRequest("Failed to add condition");
+            return result
+                ? Ok(new { success = true, message = "Condition added successfully" })
+                : BadRequest(new { success = false, message = "Failed to add condition" });
         }
 
         [HttpPut("UpdateCondition")]
@@ -52,12 +53,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult UpdateCondition([FromBody] Condition condition)
         {
             if (condition.ID <= 0)
-                return BadRequest("Invalid Condition ID");
+                return BadRequest(new { success = false, message = "Invalid Condition ID" });
 
             bool result = _conditionService.UpdateCondition(condition);
-            if (result)
-                return Ok("Condition updated successfully");
-            return BadRequest("Failed to update condition");
+            return result
+                ? Ok(new { success = true, message = "Condition updated successfully" })
+                : BadRequest(new { success = false, message = "Failed to update condition" });
         }
 
         [HttpDelete("DeleteCondition/{id}")]
@@ -65,13 +66,10 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult DeleteCondition(int id)
         {
             bool result = _conditionService.DeleteCondition(id);
-            if (result)
-                return Ok("Condition deleted successfully");
-            return BadRequest("Failed to delete condition");
+            return result
+                ? Ok(new { success = true, message = "Condition deleted successfully" })
+                : BadRequest(new { success = false, message = "Failed to delete condition" });
         }
     }
 }
-
-
-
 //Pragya

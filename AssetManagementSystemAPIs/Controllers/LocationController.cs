@@ -21,7 +21,7 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetAllLocations()
         {
             var locations = _locationService.GetAllLocations();
-            return Ok(locations);
+            return Ok(new { success = true, data = locations });
         }
 
         [HttpGet("GetLocationById/{id}")]
@@ -30,8 +30,9 @@ namespace AssetManagementSystemAPIs.Controllers
         {
             var location = _locationService.GetLocationById(id);
             if (location == null)
-                return NotFound("Location not found");
-            return Ok(location);
+                return NotFound(new { success = false, message = "Location not found" });
+
+            return Ok(new { success = true, data = location });
         }
 
         [HttpPost("AddLocation")]
@@ -39,12 +40,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult AddLocation([FromBody] Location location)
         {
             if (string.IsNullOrWhiteSpace(location.LocationName))
-                return BadRequest("Location name is required");
+                return BadRequest(new { success = false, message = "Location name is required" });
 
             bool result = _locationService.AddLocation(location);
-            if (result)
-                return Ok("Location added successfully");
-            return BadRequest("Failed to add location");
+            return result
+                ? Ok(new { success = true, message = "Location added successfully" })
+                : BadRequest(new { success = false, message = "Failed to add location" });
         }
 
         [HttpPut("UpdateLocation")]
@@ -52,12 +53,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult UpdateLocation([FromBody] Location location)
         {
             if (location.ID <= 0)
-                return BadRequest("Invalid Location ID");
+                return BadRequest(new { success = false, message = "Invalid Location ID" });
 
             bool result = _locationService.UpdateLocation(location);
-            if (result)
-                return Ok("Location updated successfully");
-            return BadRequest("Failed to update location");
+            return result
+                ? Ok(new { success = true, message = "Location updated successfully" })
+                : BadRequest(new { success = false, message = "Failed to update location" });
         }
 
         [HttpDelete("DeleteLocation/{id}")]
@@ -65,11 +66,10 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult DeleteLocation(int id)
         {
             bool result = _locationService.DeleteLocation(id);
-            if (result)
-                return Ok("Location deleted successfully");
-            return BadRequest("Failed to delete location");
+            return result
+                ? Ok(new { success = true, message = "Location deleted successfully" })
+                : BadRequest(new { success = false, message = "Failed to delete location" });
         }
     }
 }
-
-//pragya
+//Pragya

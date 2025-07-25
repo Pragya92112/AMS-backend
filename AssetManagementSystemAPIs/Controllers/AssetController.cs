@@ -21,7 +21,7 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetAllAssets()
         {
             var assets = _assetService.GetAllAssets();
-            return Ok(assets);
+            return Ok(new { success = true, data = assets });
         }
 
         [HttpGet("GetAssetById/{id}")]
@@ -30,8 +30,9 @@ namespace AssetManagementSystemAPIs.Controllers
         {
             var asset = _assetService.GetAssetById(id);
             if (asset == null)
-                return NotFound("Asset not found");
-            return Ok(asset);
+                return NotFound(new { success = false, message = "Asset not found" });
+
+            return Ok(new { success = true, data = asset });
         }
 
         [HttpPost("AddAsset")]
@@ -39,12 +40,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult AddAsset([FromBody] Asset asset)
         {
             if (string.IsNullOrWhiteSpace(asset.AssetName))
-                return BadRequest("Asset name is required");
+                return BadRequest(new { success = false, message = "Asset name is required" });
 
             bool result = _assetService.AddAsset(asset);
-            if (result)
-                return Ok("Asset added successfully");
-            return BadRequest("Failed to add asset");
+            return result
+                ? Ok(new { success = true, message = "Asset added successfully" })
+                : BadRequest(new { success = false, message = "Failed to add asset" });
         }
 
         [HttpPut("UpdateAsset")]
@@ -52,12 +53,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult UpdateAsset([FromBody] Asset asset)
         {
             if (asset.ID <= 0)
-                return BadRequest("Invalid Asset ID");
+                return BadRequest(new { success = false, message = "Invalid Asset ID" });
 
             bool result = _assetService.UpdateAsset(asset);
-            if (result)
-                return Ok("Asset updated successfully");
-            return BadRequest("Failed to update asset");
+            return result
+                ? Ok(new { success = true, message = "Asset updated successfully" })
+                : BadRequest(new { success = false, message = "Failed to update asset" });
         }
 
         [HttpDelete("DeleteAsset/{id}")]
@@ -65,12 +66,10 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult DeleteAsset(int id)
         {
             bool result = _assetService.DeleteAsset(id);
-            if (result)
-                return Ok("Asset deleted successfully");
-            return BadRequest("Failed to delete asset");
+            return result
+                ? Ok(new { success = true, message = "Asset deleted successfully" })
+                : BadRequest(new { success = false, message = "Failed to delete asset" });
         }
     }
 }
-
-
 //pragya

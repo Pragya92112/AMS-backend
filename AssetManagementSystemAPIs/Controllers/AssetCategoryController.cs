@@ -21,7 +21,7 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetAllCategories()
         {
             var categories = _categoryService.GetAllCategories();
-            return Ok(categories);
+            return Ok(new { success = true, data = categories });
         }
 
         [HttpGet("GetCategoryById/{id}")]
@@ -30,8 +30,9 @@ namespace AssetManagementSystemAPIs.Controllers
         {
             var category = _categoryService.GetCategoryById(id);
             if (category == null)
-                return NotFound("Asset category not found");
-            return Ok(category);
+                return NotFound(new { success = false, message = "Asset category not found" });
+
+            return Ok(new { success = true, data = category });
         }
 
         [HttpPost("AddCategory")]
@@ -39,14 +40,15 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult AddCategory([FromBody] AssetCategory category)
         {
             if (string.IsNullOrWhiteSpace(category.Name))
-                return BadRequest("Name is required");
+                return BadRequest(new { success = false, message = "Name is required" });
+
             if (string.IsNullOrWhiteSpace(category.CategoryCode))
-                return BadRequest("Category code is required");
+                return BadRequest(new { success = false, message = "Category code is required" });
 
             bool result = _categoryService.AddCategory(category);
-            if (result)
-                return Ok("Asset category added successfully");
-            return BadRequest("Failed to add asset category");
+            return result
+                ? Ok(new { success = true, message = "Asset category added successfully" })
+                : BadRequest(new { success = false, message = "Failed to add asset category" });
         }
 
         [HttpPut("UpdateCategory")]
@@ -54,12 +56,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult UpdateCategory([FromBody] AssetCategory category)
         {
             if (category.ID <= 0)
-                return BadRequest("Invalid Asset Category ID");
+                return BadRequest(new { success = false, message = "Invalid Asset Category ID" });
 
             bool result = _categoryService.UpdateCategory(category);
-            if (result)
-                return Ok("Asset category updated successfully");
-            return BadRequest("Failed to update asset category");
+            return result
+                ? Ok(new { success = true, message = "Asset category updated successfully" })
+                : BadRequest(new { success = false, message = "Failed to update asset category" });
         }
 
         [HttpDelete("DeleteCategory/{id}")]
@@ -67,9 +69,9 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult DeleteCategory(int id)
         {
             bool result = _categoryService.DeleteCategory(id);
-            if (result)
-                return Ok("Asset category deleted successfully");
-            return BadRequest("Failed to delete asset category");
+            return result
+                ? Ok(new { success = true, message = "Asset category deleted successfully" })
+                : BadRequest(new { success = false, message = "Failed to delete asset category" });
         }
     }
 }
