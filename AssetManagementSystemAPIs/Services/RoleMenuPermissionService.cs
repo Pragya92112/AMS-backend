@@ -76,6 +76,58 @@ namespace AssetManagementSystemAPIs.Services
                 return false;
             }
         }
+
+
+
+
+
+        public List<RoleMenuPermissionView> GetRoleMenuPermissionsWithMenuNames(int roleId)
+        {
+            var list = new List<RoleMenuPermissionView>();
+
+            using var conn = new MySqlConnection(_connStr);
+            conn.Open();
+
+            string query = @"
+        SELECT 
+            mm.ID AS MenuID,
+            mm.MenuName,
+            mm.ParentID,
+            IFNULL(rmp.CanView, FALSE) AS CanView,
+            IFNULL(rmp.CanAdd, FALSE) AS CanAdd,
+            IFNULL(rmp.CanEdit, FALSE) AS CanEdit,
+            IFNULL(rmp.CanDelete, FALSE) AS CanDelete
+        FROM 
+            MenuMaster mm
+        LEFT JOIN 
+            RoleMenuPermission rmp 
+            ON mm.ID = rmp.MenuID AND rmp.RoleID = @RoleID
+        WHERE 
+            mm.IsActive = TRUE
+        ORDER BY 
+            mm.ParentID, mm.DisplayOrder;";
+
+            using var cmd = new MySqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@RoleID", roleId);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                list.Add(new RoleMenuPermissionView
+                {
+                    MenuID = Convert.ToInt32(reader["MenuID"]),
+                    MenuName = reader["MenuName"].ToString(),
+                    ParentID = Convert.ToInt32(reader["ParentID"]),
+                    CanView = Convert.ToBoolean(reader["CanView"]),
+                    CanAdd = Convert.ToBoolean(reader["CanAdd"]),
+                    CanEdit = Convert.ToBoolean(reader["CanEdit"]),
+                    CanDelete = Convert.ToBoolean(reader["CanDelete"])
+                });
+            }
+
+            return list;
+        }
+
     }
 }
 // ujjwal

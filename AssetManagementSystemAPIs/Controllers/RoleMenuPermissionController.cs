@@ -29,6 +29,14 @@ namespace AssetManagementSystemAPIs.Controllers
             var result = _service.UpdatePermissions(roleId, permissions);
             return result ? Ok("Permissions updated successfully") : BadRequest("Failed to update permissions");
         }
+
+        // ✅ New Method: Get Menus with Permission Flags and Names for UI
+        [HttpGet("GetPermissionView/{roleId}")]
+        public IActionResult GetPermissionView(int roleId)
+        {
+            var result = _service.GetRoleMenuPermissionsWithMenuNames(roleId);
+            return Ok(result);
+        }
     }
 }
 //Ujjwal
