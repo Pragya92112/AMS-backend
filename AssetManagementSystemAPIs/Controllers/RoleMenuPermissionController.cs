@@ -38,7 +38,7 @@ namespace AssetManagementSystemAPIs.Controllers
             return Ok(result);
         }
 
-        [HttpPut("UpdatePermissionView/{roleId}")]
+        [HttpPost("SavePermissionView/{roleId}")]
         public IActionResult UpdatePermissionView(int roleId, [FromBody] List<RoleMenuPermissionView> permissionViews)
         {
             var newPermissions = new List<RoleMenuPermission>();
@@ -57,8 +57,13 @@ namespace AssetManagementSystemAPIs.Controllers
             }
 
             var result = _service.UpdatePermissions(roleId, newPermissions);
-            return result ? Ok("Permissions updated successfully") : BadRequest("Failed to update permissions");
+            return result ? Ok("Permissions Added successfully") : BadRequest("Failed to update permissions");
         }
+
+
+
+
+
 
 
     }

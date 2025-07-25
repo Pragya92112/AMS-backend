@@ -20,7 +20,7 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<Location>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM Location WHERE IsActive = TRUE", conn);
+            using var cmd = new MySqlCommand("SELECT * FROM Location ", conn);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
