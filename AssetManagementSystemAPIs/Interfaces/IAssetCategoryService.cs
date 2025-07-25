@@ -11,3 +11,5 @@ namespace AssetManagementSystemAPIs.Interfaces
         bool DeleteCategory(int id);
     }
 }
+
+//pragya
