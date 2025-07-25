@@ -72,7 +72,7 @@ builder.Services.AddScoped<IAssetService, AssetService>();
 builder.Services.AddScoped<ITransferRequestService, TransferRequestService>();
 builder.Services.AddScoped<IDisposalRequestService, DisposalRequestService>();
 builder.Services.AddScoped<IMaintenanceRequestService, MaintenanceRequestService>();
-
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 
 
 // 🌐 Enable CORS
