@@ -21,7 +21,7 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult GetAllTransferRequests()
         {
             var requests = _transferRequestService.GetAllTransferRequests();
-            return Ok(requests);
+            return Ok(new { success = true, data = requests });
         }
 
         [HttpGet("GetTransferRequestById/{id}")]
@@ -30,8 +30,9 @@ namespace AssetManagementSystemAPIs.Controllers
         {
             var request = _transferRequestService.GetTransferRequestById(id);
             if (request == null)
-                return NotFound("Transfer Request not found");
-            return Ok(request);
+                return NotFound(new { success = false, message = "Transfer Request not found" });
+
+            return Ok(new { success = true, data = request });
         }
 
         [HttpPost("AddTransferRequest")]
@@ -39,12 +40,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult AddTransferRequest([FromBody] TransferRequest request)
         {
             if (request.TransferDate == default)
-                return BadRequest("Transfer date is required");
+                return BadRequest(new { success = false, message = "Transfer date is required" });
 
             bool result = _transferRequestService.AddTransferRequest(request);
-            if (result)
-                return Ok("Transfer Request added successfully");
-            return BadRequest("Failed to add transfer request");
+            return result
+                ? Ok(new { success = true, message = "Transfer Request added successfully" })
+                : BadRequest(new { success = false, message = "Failed to add transfer request" });
         }
 
         [HttpPut("UpdateTransferRequest")]
@@ -52,12 +53,12 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult UpdateTransferRequest([FromBody] TransferRequest request)
         {
             if (request.ID <= 0)
-                return BadRequest("Invalid Transfer Request ID");
+                return BadRequest(new { success = false, message = "Invalid Transfer Request ID" });
 
             bool result = _transferRequestService.UpdateTransferRequest(request);
-            if (result)
-                return Ok("Transfer Request updated successfully");
-            return BadRequest("Failed to update transfer request");
+            return result
+                ? Ok(new { success = true, message = "Transfer Request updated successfully" })
+                : BadRequest(new { success = false, message = "Failed to update transfer request" });
         }
 
         [HttpDelete("DeleteTransferRequest/{id}")]
@@ -65,11 +66,10 @@ namespace AssetManagementSystemAPIs.Controllers
         public IActionResult DeleteTransferRequest(int id)
         {
             bool result = _transferRequestService.DeleteTransferRequest(id);
-            if (result)
-                return Ok("Transfer Request deleted successfully");
-            return BadRequest("Failed to delete transfer request");
+            return result
+                ? Ok(new { success = true, message = "Transfer Request deleted successfully" })
+                : BadRequest(new { success = false, message = "Failed to delete transfer request" });
         }
     }
 }
-
-//pragya
+//Pragya

@@ -20,25 +20,21 @@ namespace AssetManagementSystemAPIs.Controllers
         {
             var user = _authService.Authenticate(login.Email, login.Password);
             if (user == null)
-                return Unauthorized(new { success = false, message = "Invalid credentials" });
+                return Unauthorized("Invalid credentials");
 
             var token = _authService.GenerateJwtToken(user);
-            var permissions = _authService.GetRolePermissions(user.RoleID);
+            var permissions = _authService.GetRolePermissions(user.RoleID); // 👈 fetch permissions separately
 
             return Ok(new
             {
-                success = true,
-                message = "Login successful",
-                data = new
-                {
-                    token,
-                    user.ID,
-                    user.FirstName,
-                    user.RoleID,
-                    permissions
-                }
+                Token = token,
+                user.ID,
+                user.FirstName,
+                user.RoleID,
+                Permissions = permissions
             });
         }
+
     }
 
     public class LoginModel
@@ -47,4 +43,5 @@ namespace AssetManagementSystemAPIs.Controllers
         public string Password { get; set; }
     }
 }
+
 //Ujjwal
