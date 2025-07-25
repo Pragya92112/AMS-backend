@@ -69,6 +69,7 @@ builder.Services.AddScoped<ILocationService, LocationService>();
 builder.Services.AddScoped<ISubLocationService, SubLocationService>();
 builder.Services.AddScoped<IFinancialYearService, FinancialYearService>();
 builder.Services.AddScoped<IAssetService, AssetService>();
+builder.Services.AddScoped<ITransferRequestService, TransferRequestService>();
 
 
 
