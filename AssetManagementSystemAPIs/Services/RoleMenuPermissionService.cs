@@ -20,10 +20,11 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<RoleMenuPermission>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("USP_GetRoleMenuPermissions", conn);
-            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+            using var cmd = new MySqlCommand("USP_GetPermissionsByRole", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             cmd.Parameters.AddWithValue("@p_RoleID", roleId);
-
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -50,15 +51,21 @@ namespace AssetManagementSystemAPIs.Services
 
             try
             {
-                var deleteCmd = new MySqlCommand("USP_DeleteRolePermissions", conn, transaction);
-                deleteCmd.CommandType = System.Data.CommandType.StoredProcedure;
+                // First delete old permissions
+                using var deleteCmd = new MySqlCommand("USP_DeletePermissionsByRole", conn, transaction)
+                {
+                    CommandType = System.Data.CommandType.StoredProcedure
+                };
                 deleteCmd.Parameters.AddWithValue("@p_RoleID", roleId);
                 deleteCmd.ExecuteNonQuery();
 
+                // Then insert updated permissions
                 foreach (var perm in permissions)
                 {
-                    var insertCmd = new MySqlCommand("USP_InsertRolePermission", conn, transaction);
-                    insertCmd.CommandType = System.Data.CommandType.StoredProcedure;
+                    using var insertCmd = new MySqlCommand("USP_AddRoleMenuPermission", conn, transaction)
+                    {
+                        CommandType = System.Data.CommandType.StoredProcedure
+                    };
 
                     insertCmd.Parameters.AddWithValue("@p_RoleID", roleId);
                     insertCmd.Parameters.AddWithValue("@p_MenuID", perm.MenuID);
@@ -83,10 +90,11 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<RoleMenuPermissionView>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("USP_GetRoleMenuPermissionsWithNames", conn);
-            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+            using var cmd = new MySqlCommand("USP_GetRoleMenuPermissionsWithMenuNames", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             cmd.Parameters.AddWithValue("@p_RoleID", roleId);
-
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -107,4 +115,4 @@ namespace AssetManagementSystemAPIs.Services
         }
     }
 }
-//Ujjwal
+//ujjwal
