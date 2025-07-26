@@ -17,7 +17,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("GetAllAssets")]
-        [PermissionAuthorize("Asset", "View")]
+        [PermissionAuthorize("Asset List", "View")]
         public IActionResult GetAllAssets()
         {
             var assets = _assetService.GetAllAssets();
@@ -25,7 +25,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("GetAssetById/{id}")]
-        [PermissionAuthorize("Asset", "View")]
+        [PermissionAuthorize("Asset List", "View")]
         public IActionResult GetAssetById(int id)
         {
             var asset = _assetService.GetAssetById(id);
@@ -36,7 +36,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpPost("AddAsset")]
-        [PermissionAuthorize("Asset", "Add")]
+        [PermissionAuthorize("Asset List", "Add")]
         public IActionResult AddAsset([FromBody] Asset asset)
         {
             if (string.IsNullOrWhiteSpace(asset.AssetName))
@@ -49,7 +49,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpPut("UpdateAsset")]
-        [PermissionAuthorize("Asset", "Edit")]
+        [PermissionAuthorize("Asset List", "Edit")]
         public IActionResult UpdateAsset([FromBody] Asset asset)
         {
             if (asset.ID <= 0)
@@ -62,7 +62,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpDelete("DeleteAsset/{id}")]
-        [PermissionAuthorize("Asset", "Delete")]
+        [PermissionAuthorize("Asset List", "Delete")]
         public IActionResult DeleteAsset(int id)
         {
             bool result = _assetService.DeleteAsset(id);
