@@ -20,7 +20,10 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<Asset>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM Assets", conn);
+            using var cmd = new MySqlCommand("USP_GetAllAssets", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -34,8 +37,11 @@ namespace AssetManagementSystemAPIs.Services
         {
             Asset asset = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM Assets WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetAssetById", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -48,124 +54,94 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddAsset(Asset asset)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"INSERT INTO Assets (
-                FinancialYearID, LocationID, SubLocationID, AssetCategoryID, ParentAssetID,
-                AssignedUserID, ConditionID, AssetName, AssetNumberMD, AssetNumberHP, SerialNumber,
-                Make, ModelNumber, Life, AssetLife, EndOfLife, VendorName, Taggability, TagNumber,
-                EPC, MatchingStatus, AssetDescription, Remarks, ClientRemarks,
-                CapitalizationDate, BusinessArea, Quantity, OpeningGrossValue, AdditionalCapitalizationValue,
-                TotalDepreciableValue, DepreciationLastYear, WDVLastYear, Depreciation,
-                AdditionalDepreciation, AccumulatedDepreciation
-            ) VALUES (
-                @FinancialYearID, @LocationID, @SubLocationID, @AssetCategoryID, @ParentAssetID,
-                @AssignedUserID, @ConditionID, @AssetName, @AssetNumberMD, @AssetNumberHP, @SerialNumber,
-                @Make, @ModelNumber, @Life, @AssetLife, @EndOfLife, @VendorName, @Taggability, @TagNumber,
-                @EPC, @MatchingStatus, @AssetDescription, @Remarks, @ClientRemarks,
-                @CapitalizationDate, @BusinessArea, @Quantity, @OpeningGrossValue, @AdditionalCapitalizationValue,
-                @TotalDepreciableValue, @DepreciationLastYear, @WDVLastYear, @Depreciation,
-                @AdditionalDepreciation, @AccumulatedDepreciation
-            )", conn);
-
+            using var cmd = new MySqlCommand("USP_AddAsset", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             AddParameters(cmd, asset);
-
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return reader["Message"].ToString() == "Asset added successfully";
+            }
+            return false;
         }
 
         public bool UpdateAsset(Asset asset)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"UPDATE Assets SET 
-                FinancialYearID = @FinancialYearID,
-                LocationID = @LocationID,
-                SubLocationID = @SubLocationID,
-                AssetCategoryID = @AssetCategoryID,
-                ParentAssetID = @ParentAssetID,
-                AssignedUserID = @AssignedUserID,
-                ConditionID = @ConditionID,
-                AssetName = @AssetName,
-                AssetNumberMD = @AssetNumberMD,
-                AssetNumberHP = @AssetNumberHP,
-                SerialNumber = @SerialNumber,
-                Make = @Make,
-                ModelNumber = @ModelNumber,
-                Life = @Life,
-                AssetLife = @AssetLife,
-                EndOfLife = @EndOfLife,
-                VendorName = @VendorName,
-                Taggability = @Taggability,
-                TagNumber = @TagNumber,
-                EPC = @EPC,
-                MatchingStatus = @MatchingStatus,
-                AssetDescription = @AssetDescription,
-                Remarks = @Remarks,
-                ClientRemarks = @ClientRemarks,
-                CapitalizationDate = @CapitalizationDate,
-                BusinessArea = @BusinessArea,
-                Quantity = @Quantity,
-                OpeningGrossValue = @OpeningGrossValue,
-                AdditionalCapitalizationValue = @AdditionalCapitalizationValue,
-                TotalDepreciableValue = @TotalDepreciableValue,
-                DepreciationLastYear = @DepreciationLastYear,
-                WDVLastYear = @WDVLastYear,
-                Depreciation = @Depreciation,
-                AdditionalDepreciation = @AdditionalDepreciation,
-                AccumulatedDepreciation = @AccumulatedDepreciation
-                WHERE ID = @ID", conn);
-
+            using var cmd = new MySqlCommand("USP_UpdateAsset", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", asset.ID);
             AddParameters(cmd, asset);
-            cmd.Parameters.AddWithValue("@ID", asset.ID);
-
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return reader["Message"].ToString() == "Asset updated successfully";
+            }
+            return false;
         }
 
         public bool DeleteAsset(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("DELETE FROM Assets WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_DeleteAsset", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return reader["Message"].ToString() == "Asset deleted successfully";
+            }
+            return false;
         }
 
         private void AddParameters(MySqlCommand cmd, Asset asset)
         {
-            cmd.Parameters.AddWithValue("@FinancialYearID", asset.FinancialYearID);
-            cmd.Parameters.AddWithValue("@LocationID", asset.LocationID);
-            cmd.Parameters.AddWithValue("@SubLocationID", asset.SubLocationID);
-            cmd.Parameters.AddWithValue("@AssetCategoryID", asset.AssetCategoryID);
-            cmd.Parameters.AddWithValue("@ParentAssetID", (object?)asset.ParentAssetID ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@AssignedUserID", asset.AssignedUserID);
-            cmd.Parameters.AddWithValue("@ConditionID", (object?)asset.ConditionID ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@AssetName", asset.AssetName);
-            cmd.Parameters.AddWithValue("@AssetNumberMD", asset.AssetNumberMD);
-            cmd.Parameters.AddWithValue("@AssetNumberHP", asset.AssetNumberHP);
-            cmd.Parameters.AddWithValue("@SerialNumber", asset.SerialNumber);
-            cmd.Parameters.AddWithValue("@Make", asset.Make);
-            cmd.Parameters.AddWithValue("@ModelNumber", asset.ModelNumber);
-            cmd.Parameters.AddWithValue("@Life", asset.Life);
-            cmd.Parameters.AddWithValue("@AssetLife", asset.AssetLife);
-            cmd.Parameters.AddWithValue("@EndOfLife", (object?)asset.EndOfLife ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@VendorName", asset.VendorName);
-            cmd.Parameters.AddWithValue("@Taggability", asset.Taggability);
-            cmd.Parameters.AddWithValue("@TagNumber", asset.TagNumber);
-            cmd.Parameters.AddWithValue("@EPC", asset.EPC);
-            cmd.Parameters.AddWithValue("@MatchingStatus", asset.MatchingStatus);
-            cmd.Parameters.AddWithValue("@AssetDescription", asset.AssetDescription);
-            cmd.Parameters.AddWithValue("@Remarks", asset.Remarks);
-            cmd.Parameters.AddWithValue("@ClientRemarks", asset.ClientRemarks);
-            cmd.Parameters.AddWithValue("@CapitalizationDate", (object?)asset.CapitalizationDate ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@BusinessArea", asset.BusinessArea);
-            cmd.Parameters.AddWithValue("@Quantity", asset.Quantity);
-            cmd.Parameters.AddWithValue("@OpeningGrossValue", asset.OpeningGrossValue);
-            cmd.Parameters.AddWithValue("@AdditionalCapitalizationValue", asset.AdditionalCapitalizationValue);
-            cmd.Parameters.AddWithValue("@TotalDepreciableValue", asset.TotalDepreciableValue);
-            cmd.Parameters.AddWithValue("@DepreciationLastYear", asset.DepreciationLastYear);
-            cmd.Parameters.AddWithValue("@WDVLastYear", asset.WDVLastYear);
-            cmd.Parameters.AddWithValue("@Depreciation", asset.Depreciation);
-            cmd.Parameters.AddWithValue("@AdditionalDepreciation", asset.AdditionalDepreciation);
-            cmd.Parameters.AddWithValue("@AccumulatedDepreciation", asset.AccumulatedDepreciation);
+            cmd.Parameters.AddWithValue("@p_FinancialYearID", asset.FinancialYearID);
+            cmd.Parameters.AddWithValue("@p_LocationID", asset.LocationID);
+            cmd.Parameters.AddWithValue("@p_SubLocationID", asset.SubLocationID);
+            cmd.Parameters.AddWithValue("@p_AssetCategoryID", asset.AssetCategoryID);
+            cmd.Parameters.AddWithValue("@p_ParentAssetID", (object?)asset.ParentAssetID ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_AssignedUserID", asset.AssignedUserID);
+            cmd.Parameters.AddWithValue("@p_ConditionID", (object?)asset.ConditionID ?? DBNull.Value);
+
+            cmd.Parameters.AddWithValue("@p_AssetName", asset.AssetName);
+            cmd.Parameters.AddWithValue("@p_AssetNumberMD", asset.AssetNumberMD);
+            cmd.Parameters.AddWithValue("@p_AssetNumberHP", asset.AssetNumberHP);
+            cmd.Parameters.AddWithValue("@p_SerialNumber", asset.SerialNumber);
+            cmd.Parameters.AddWithValue("@p_Make", asset.Make);
+            cmd.Parameters.AddWithValue("@p_ModelNumber", asset.ModelNumber);
+            cmd.Parameters.AddWithValue("@p_Life", asset.Life);
+            cmd.Parameters.AddWithValue("@p_AssetLife", asset.AssetLife);
+            cmd.Parameters.AddWithValue("@p_EndOfLife", (object?)asset.EndOfLife ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_VendorName", asset.VendorName);
+            cmd.Parameters.AddWithValue("@p_Taggability", asset.Taggability);
+            cmd.Parameters.AddWithValue("@p_TagNumber", asset.TagNumber);
+            cmd.Parameters.AddWithValue("@p_EPC", asset.EPC);
+            cmd.Parameters.AddWithValue("@p_MatchingStatus", asset.MatchingStatus);
+            cmd.Parameters.AddWithValue("@p_AssetDescription", asset.AssetDescription);
+            cmd.Parameters.AddWithValue("@p_Remarks", asset.Remarks);
+            cmd.Parameters.AddWithValue("@p_ClientRemarks", asset.ClientRemarks);
+
+            cmd.Parameters.AddWithValue("@p_CapitalizationDate", (object?)asset.CapitalizationDate ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_BusinessArea", asset.BusinessArea);
+            cmd.Parameters.AddWithValue("@p_Quantity", asset.Quantity);
+            cmd.Parameters.AddWithValue("@p_OpeningGrossValue", asset.OpeningGrossValue);
+            cmd.Parameters.AddWithValue("@p_AdditionalCapitalizationValue", asset.AdditionalCapitalizationValue);
+            cmd.Parameters.AddWithValue("@p_TotalDepreciableValue", asset.TotalDepreciableValue);
+            cmd.Parameters.AddWithValue("@p_DepreciationLastYear", asset.DepreciationLastYear);
+            cmd.Parameters.AddWithValue("@p_WDVLastYear", asset.WDVLastYear);
+            cmd.Parameters.AddWithValue("@p_Depreciation", asset.Depreciation);
+            cmd.Parameters.AddWithValue("@p_AdditionalDepreciation", asset.AdditionalDepreciation);
+            cmd.Parameters.AddWithValue("@p_AccumulatedDepreciation", asset.AccumulatedDepreciation);
         }
 
         private Asset MapAsset(MySqlDataReader reader)
@@ -212,5 +188,4 @@ namespace AssetManagementSystemAPIs.Services
         }
     }
 }
-
-//pragya
+//Pragya

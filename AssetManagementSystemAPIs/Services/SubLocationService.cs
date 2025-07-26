@@ -20,7 +20,10 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<SubLocation>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM SubLocation WHERE IsActive = TRUE", conn);
+            using var cmd = new MySqlCommand("USP_GetAllSubLocations", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -44,8 +47,11 @@ namespace AssetManagementSystemAPIs.Services
         {
             SubLocation subLocation = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM SubLocation WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetSubLocationById", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -68,61 +74,69 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddSubLocation(SubLocation subLocation)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"
-                INSERT INTO SubLocation 
-                (LocationID, Code, SubLocationName, Latitude, Longitude, Floor, IsActive)
-                VALUES 
-                (@LocationID, @Code, @SubLocationName, @Latitude, @Longitude, @Floor, @IsActive)", conn);
-
-            cmd.Parameters.AddWithValue("@LocationID", subLocation.LocationID);
-            cmd.Parameters.AddWithValue("@Code", subLocation.Code);
-            cmd.Parameters.AddWithValue("@SubLocationName", subLocation.SubLocationName);
-            cmd.Parameters.AddWithValue("@Latitude", subLocation.Latitude ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Longitude", subLocation.Longitude ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Floor", subLocation.Floor);
-            cmd.Parameters.AddWithValue("@IsActive", subLocation.IsActive);
-
+            using var cmd = new MySqlCommand("USP_AddSubLocation", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_LocationID", subLocation.LocationID);
+            cmd.Parameters.AddWithValue("@p_Code", subLocation.Code);
+            cmd.Parameters.AddWithValue("@p_SubLocationName", subLocation.SubLocationName);
+            cmd.Parameters.AddWithValue("@p_Latitude", subLocation.Latitude ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_Longitude", subLocation.Longitude ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_Floor", subLocation.Floor ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_IsActive", subLocation.IsActive);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "SubLocation added successfully";
+            }
+            return false;
         }
 
         public bool UpdateSubLocation(SubLocation subLocation)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"
-                UPDATE SubLocation SET 
-                    LocationID = @LocationID,
-                    Code = @Code,
-                    SubLocationName = @SubLocationName,
-                    Latitude = @Latitude,
-                    Longitude = @Longitude,
-                    Floor = @Floor,
-                    IsActive = @IsActive
-                WHERE ID = @ID", conn);
-
-            cmd.Parameters.AddWithValue("@LocationID", subLocation.LocationID);
-            cmd.Parameters.AddWithValue("@Code", subLocation.Code);
-            cmd.Parameters.AddWithValue("@SubLocationName", subLocation.SubLocationName);
-            cmd.Parameters.AddWithValue("@Latitude", subLocation.Latitude ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Longitude", subLocation.Longitude ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Floor", subLocation.Floor);
-            cmd.Parameters.AddWithValue("@IsActive", subLocation.IsActive);
-            cmd.Parameters.AddWithValue("@ID", subLocation.ID);
-
+            using var cmd = new MySqlCommand("USP_UpdateSubLocation", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", subLocation.ID);
+            cmd.Parameters.AddWithValue("@p_LocationID", subLocation.LocationID);
+            cmd.Parameters.AddWithValue("@p_Code", subLocation.Code);
+            cmd.Parameters.AddWithValue("@p_SubLocationName", subLocation.SubLocationName);
+            cmd.Parameters.AddWithValue("@p_Latitude", subLocation.Latitude ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_Longitude", subLocation.Longitude ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_Floor", subLocation.Floor ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_IsActive", subLocation.IsActive);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "SubLocation updated successfully";
+            }
+            return false;
         }
 
         public bool DeleteSubLocation(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE SubLocation SET IsActive = FALSE WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_DeleteSubLocation", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "SubLocation deleted successfully";
+            }
+            return false;
         }
     }
 }
-
-
-//pragya
+//Pragya

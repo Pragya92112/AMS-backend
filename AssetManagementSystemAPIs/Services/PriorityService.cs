@@ -20,7 +20,9 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<Priority>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM `Priorities` WHERE IsActive = TRUE", conn);
+            using var cmd = new MySqlCommand("USP_Priorities_GetAll", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -40,8 +42,10 @@ namespace AssetManagementSystemAPIs.Services
         {
             Priority priority = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM `Priorities` WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_Priorities_GetById", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@p_ID", id);
+
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -60,10 +64,13 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddPriority(Priority priority)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("INSERT INTO `Priorities` (Title, Color, IsActive) VALUES (@Title, @Color, @IsActive)", conn);
-            cmd.Parameters.AddWithValue("@Title", priority.Title);
-            cmd.Parameters.AddWithValue("@Color", priority.Color);
-            cmd.Parameters.AddWithValue("@IsActive", priority.IsActive);
+            using var cmd = new MySqlCommand("USP_Priorities_Insert", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@p_Title", priority.Title);
+            cmd.Parameters.AddWithValue("@p_Color", priority.Color);
+            cmd.Parameters.AddWithValue("@p_IsActive", priority.IsActive);
+
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
         }
@@ -71,11 +78,14 @@ namespace AssetManagementSystemAPIs.Services
         public bool UpdatePriority(Priority priority)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE `Priorities` SET Title = @Title, Color = @Color, IsActive = @IsActive WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@Title", priority.Title);
-            cmd.Parameters.AddWithValue("@Color", priority.Color);
-            cmd.Parameters.AddWithValue("@IsActive", priority.IsActive);
-            cmd.Parameters.AddWithValue("@ID", priority.ID);
+            using var cmd = new MySqlCommand("USP_Priorities_Update", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@p_ID", priority.ID);
+            cmd.Parameters.AddWithValue("@p_Title", priority.Title);
+            cmd.Parameters.AddWithValue("@p_Color", priority.Color);
+            cmd.Parameters.AddWithValue("@p_IsActive", priority.IsActive);
+
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
         }
@@ -83,12 +93,14 @@ namespace AssetManagementSystemAPIs.Services
         public bool DeletePriority(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE `Priorities` SET IsActive = FALSE WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_Priorities_Delete", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@p_ID", id);
+
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
         }
     }
 }
-
-//pragya
+//Pragya

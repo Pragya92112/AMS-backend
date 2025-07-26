@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AssetManagementSystemAPIs.Services
 {
@@ -21,7 +22,8 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<MenuMaster>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM MenuMaster WHERE IsActive = TRUE", conn);
+            using var cmd = new MySqlCommand("USP_GetAllMenuMaster", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -44,8 +46,9 @@ namespace AssetManagementSystemAPIs.Services
         {
             MenuMaster menu = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM MenuMaster WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetMenuMasterById", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -67,16 +70,15 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddMenu(MenuMaster menu)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"INSERT INTO MenuMaster 
-            (MenuName, ParentID, Icon, URL, DisplayOrder, IsActive) 
-            VALUES (@MenuName, @ParentID, @Icon, @URL, @DisplayOrder, @IsActive)", conn);
+            using var cmd = new MySqlCommand("USP_AddMenuMaster", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
 
-            cmd.Parameters.AddWithValue("@MenuName", menu.MenuName);
-            cmd.Parameters.AddWithValue("@ParentID", menu.ParentID);
-            cmd.Parameters.AddWithValue("@Icon", menu.Icon);
-            cmd.Parameters.AddWithValue("@URL", menu.URL);
-            cmd.Parameters.AddWithValue("@DisplayOrder", menu.DisplayOrder);
-            cmd.Parameters.AddWithValue("@IsActive", menu.IsActive);
+            cmd.Parameters.AddWithValue("@p_MenuName", menu.MenuName);
+            cmd.Parameters.AddWithValue("@p_ParentID", menu.ParentID);
+            cmd.Parameters.AddWithValue("@p_Icon", menu.Icon);
+            cmd.Parameters.AddWithValue("@p_URL", menu.URL);
+            cmd.Parameters.AddWithValue("@p_DisplayOrder", menu.DisplayOrder);
+            cmd.Parameters.AddWithValue("@p_IsActive", menu.IsActive);
 
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
@@ -85,18 +87,16 @@ namespace AssetManagementSystemAPIs.Services
         public bool UpdateMenu(MenuMaster menu)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"UPDATE MenuMaster SET 
-                MenuName = @MenuName, ParentID = @ParentID, Icon = @Icon, 
-                URL = @URL, DisplayOrder = @DisplayOrder, IsActive = @IsActive
-                WHERE ID = @ID", conn);
+            using var cmd = new MySqlCommand("USP_UpdateMenuMaster", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
 
-            cmd.Parameters.AddWithValue("@MenuName", menu.MenuName);
-            cmd.Parameters.AddWithValue("@ParentID", menu.ParentID);
-            cmd.Parameters.AddWithValue("@Icon", menu.Icon);
-            cmd.Parameters.AddWithValue("@URL", menu.URL);
-            cmd.Parameters.AddWithValue("@DisplayOrder", menu.DisplayOrder);
-            cmd.Parameters.AddWithValue("@IsActive", menu.IsActive);
-            cmd.Parameters.AddWithValue("@ID", menu.ID);
+            cmd.Parameters.AddWithValue("@p_ID", menu.ID);
+            cmd.Parameters.AddWithValue("@p_MenuName", menu.MenuName);
+            cmd.Parameters.AddWithValue("@p_ParentID", menu.ParentID);
+            cmd.Parameters.AddWithValue("@p_Icon", menu.Icon);
+            cmd.Parameters.AddWithValue("@p_URL", menu.URL);
+            cmd.Parameters.AddWithValue("@p_DisplayOrder", menu.DisplayOrder);
+            cmd.Parameters.AddWithValue("@p_IsActive", menu.IsActive);
 
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
@@ -105,12 +105,12 @@ namespace AssetManagementSystemAPIs.Services
         public bool DeleteMenu(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE MenuMaster SET IsActive = FALSE WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_DeleteMenuMaster", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
         }
-
 
         public IEnumerable<MenuDto> GetUserMenus(int roleId)
         {
@@ -118,9 +118,9 @@ namespace AssetManagementSystemAPIs.Services
 
             using var conn = new MySqlConnection(_connStr);
             string query = @"SELECT m.* FROM MenuMaster m
-                     INNER JOIN RoleMenuPermission p ON m.ID = p.MenuID
-                     WHERE p.RoleID = @RoleID AND p.CanView = TRUE AND m.IsActive = TRUE
-                     ORDER BY m.DisplayOrder ASC";
+                             INNER JOIN RoleMenuPermission p ON m.ID = p.MenuID
+                             WHERE p.RoleID = @RoleID AND p.CanView = TRUE AND m.IsActive = TRUE
+                             ORDER BY m.DisplayOrder ASC";
             using var cmd = new MySqlCommand(query, conn);
             cmd.Parameters.AddWithValue("@RoleID", roleId);
             conn.Open();
@@ -140,7 +140,6 @@ namespace AssetManagementSystemAPIs.Services
                 });
             }
 
-            // Build nested menu
             var menuDict = flatMenus.ToDictionary(m => m.ID, m => m);
 
             foreach (var menu in flatMenus)
@@ -153,9 +152,6 @@ namespace AssetManagementSystemAPIs.Services
 
             return flatMenus.Where(m => m.ParentID == 0).OrderBy(m => m.DisplayOrder).ToList();
         }
-
     }
 }
-
-
 //Ujjwal

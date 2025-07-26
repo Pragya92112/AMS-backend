@@ -20,16 +20,19 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<Condition>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM `Conditions` WHERE IsActive = TRUE", conn); // Escaped
+            using var cmd = new MySqlCommand("USP_GetAllConditions", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
                 list.Add(new Condition
                 {
-                    ID = Convert.ToInt32(reader["ID"]),
-                    Name = reader["Name"].ToString(),
-                    Description = reader["Description"].ToString(),
+                    ID = Convert.ToInt32(reader["id"]),
+                    Name = reader["name"].ToString(),
+                    Description = reader["description"].ToString(),
                     IsActive = Convert.ToBoolean(reader["IsActive"])
                 });
             }
@@ -40,17 +43,20 @@ namespace AssetManagementSystemAPIs.Services
         {
             Condition condition = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM `Conditions` WHERE ID = @ID", conn); // Escaped
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetConditionById", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_id", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
             {
                 condition = new Condition
                 {
-                    ID = Convert.ToInt32(reader["ID"]),
-                    Name = reader["Name"].ToString(),
-                    Description = reader["Description"].ToString(),
+                    ID = Convert.ToInt32(reader["id"]),
+                    Name = reader["name"].ToString(),
+                    Description = reader["description"].ToString(),
                     IsActive = Convert.ToBoolean(reader["IsActive"])
                 };
             }
@@ -60,36 +66,61 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddCondition(Condition condition)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("INSERT INTO `Conditions` (Name, Description, IsActive) VALUES (@Name, @Description, @IsActive)", conn); // Escaped
-            cmd.Parameters.AddWithValue("@Name", condition.Name);
-            cmd.Parameters.AddWithValue("@Description", condition.Description);
-            cmd.Parameters.AddWithValue("@IsActive", condition.IsActive);
+            using var cmd = new MySqlCommand("USP_AddCondition", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_name", condition.Name);
+            cmd.Parameters.AddWithValue("@p_description", condition.Description);
+            cmd.Parameters.AddWithValue("@p_IsActive", condition.IsActive);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "Condition added successfully";
+            }
+            return false;
         }
 
         public bool UpdateCondition(Condition condition)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE `Conditions` SET Name = @Name, Description = @Description, IsActive = @IsActive WHERE ID = @ID", conn); // Escaped
-            cmd.Parameters.AddWithValue("@Name", condition.Name);
-            cmd.Parameters.AddWithValue("@Description", condition.Description);
-            cmd.Parameters.AddWithValue("@IsActive", condition.IsActive);
-            cmd.Parameters.AddWithValue("@ID", condition.ID);
+            using var cmd = new MySqlCommand("USP_UpdateCondition", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_id", condition.ID);
+            cmd.Parameters.AddWithValue("@p_name", condition.Name);
+            cmd.Parameters.AddWithValue("@p_description", condition.Description);
+            cmd.Parameters.AddWithValue("@p_IsActive", condition.IsActive);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "Condition updated successfully";
+            }
+            return false;
         }
 
         public bool DeleteCondition(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE `Conditions` SET IsActive = FALSE WHERE ID = @ID", conn); // Escaped
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_DeleteCondition", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_id", id);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "Condition deleted successfully";
+            }
+            return false;
         }
     }
 }
-
-
 //Pragya

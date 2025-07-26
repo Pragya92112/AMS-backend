@@ -20,7 +20,10 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<FinancialYear>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM FinancialYear WHERE IsActive = TRUE", conn);
+            using var cmd = new MySqlCommand("USP_GetAllFinancialYears", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -41,8 +44,11 @@ namespace AssetManagementSystemAPIs.Services
         {
             FinancialYear year = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM FinancialYear WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetFinancialYearById", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -62,47 +68,63 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddFinancialYear(FinancialYear year)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"INSERT INTO FinancialYear 
-                (FinancialYearName, YearStart, YearEnd, IsActive) 
-                VALUES 
-                (@FinancialYearName, @YearStart, @YearEnd, @IsActive)", conn);
-
-            cmd.Parameters.AddWithValue("@FinancialYearName", year.FinancialYearName);
-            cmd.Parameters.AddWithValue("@YearStart", year.YearStart);
-            cmd.Parameters.AddWithValue("@YearEnd", year.YearEnd);
-            cmd.Parameters.AddWithValue("@IsActive", year.IsActive);
+            using var cmd = new MySqlCommand("USP_AddFinancialYear", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_FinancialYearName", year.FinancialYearName);
+            cmd.Parameters.AddWithValue("@p_YearStart", year.YearStart);
+            cmd.Parameters.AddWithValue("@p_YearEnd", year.YearEnd);
+            cmd.Parameters.AddWithValue("@p_IsActive", year.IsActive);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "Financial year added successfully";
+            }
+            return false;
         }
 
         public bool UpdateFinancialYear(FinancialYear year)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"UPDATE FinancialYear SET 
-                FinancialYearName = @FinancialYearName,
-                YearStart = @YearStart,
-                YearEnd = @YearEnd,
-                IsActive = @IsActive 
-                WHERE ID = @ID", conn);
-
-            cmd.Parameters.AddWithValue("@FinancialYearName", year.FinancialYearName);
-            cmd.Parameters.AddWithValue("@YearStart", year.YearStart);
-            cmd.Parameters.AddWithValue("@YearEnd", year.YearEnd);
-            cmd.Parameters.AddWithValue("@IsActive", year.IsActive);
-            cmd.Parameters.AddWithValue("@ID", year.ID);
+            using var cmd = new MySqlCommand("USP_UpdateFinancialYear", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", year.ID);
+            cmd.Parameters.AddWithValue("@p_FinancialYearName", year.FinancialYearName);
+            cmd.Parameters.AddWithValue("@p_YearStart", year.YearStart);
+            cmd.Parameters.AddWithValue("@p_YearEnd", year.YearEnd);
+            cmd.Parameters.AddWithValue("@p_IsActive", year.IsActive);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "Financial year updated successfully";
+            }
+            return false;
         }
 
         public bool DeleteFinancialYear(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE FinancialYear SET IsActive = FALSE WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_DeleteFinancialYear", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "Financial year deleted successfully";
+            }
+            return false;
         }
     }
 }
-
 //pragya

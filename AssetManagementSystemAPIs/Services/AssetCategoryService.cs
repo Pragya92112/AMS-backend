@@ -20,7 +20,10 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<AssetCategory>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM AssetCategory WHERE Status = TRUE", conn);
+            using var cmd = new MySqlCommand("USP_GetAllAssetCategories", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -41,8 +44,11 @@ namespace AssetManagementSystemAPIs.Services
         {
             AssetCategory category = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM AssetCategory WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetAssetCategoryById", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -62,37 +68,62 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddCategory(AssetCategory category)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("INSERT INTO AssetCategory (Name, CategoryCode, Description, Status) VALUES (@Name, @CategoryCode, @Description, @Status)", conn);
-            cmd.Parameters.AddWithValue("@Name", category.Name);
-            cmd.Parameters.AddWithValue("@CategoryCode", category.CategoryCode);
-            cmd.Parameters.AddWithValue("@Description", category.Description);
-            cmd.Parameters.AddWithValue("@Status", category.Status);
+            using var cmd = new MySqlCommand("USP_AddAssetCategory", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_Name", category.Name);
+            cmd.Parameters.AddWithValue("@p_CategoryCode", category.CategoryCode);
+            cmd.Parameters.AddWithValue("@p_Description", category.Description);
+            cmd.Parameters.AddWithValue("@p_Status", category.Status);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "Asset Category added successfully";
+            }
+            return false;
         }
 
         public bool UpdateCategory(AssetCategory category)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE AssetCategory SET Name = @Name, CategoryCode = @CategoryCode, Description = @Description, Status = @Status WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@Name", category.Name);
-            cmd.Parameters.AddWithValue("@CategoryCode", category.CategoryCode);
-            cmd.Parameters.AddWithValue("@Description", category.Description);
-            cmd.Parameters.AddWithValue("@Status", category.Status);
-            cmd.Parameters.AddWithValue("@ID", category.ID);
+            using var cmd = new MySqlCommand("USP_UpdateAssetCategory", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", category.ID);
+            cmd.Parameters.AddWithValue("@p_Name", category.Name);
+            cmd.Parameters.AddWithValue("@p_CategoryCode", category.CategoryCode);
+            cmd.Parameters.AddWithValue("@p_Description", category.Description);
+            cmd.Parameters.AddWithValue("@p_Status", category.Status);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "Asset Category updated successfully";
+            }
+            return false;
         }
 
         public bool DeleteCategory(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE AssetCategory SET Status = FALSE WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_DeleteAssetCategory", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var message = reader["Message"].ToString();
+                return message == "Asset Category deleted successfully";
+            }
+            return false;
         }
     }
 }
-
-//pragya

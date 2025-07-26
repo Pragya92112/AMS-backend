@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
+using System.Data;
 
 namespace AssetManagementSystemAPIs.Services
 {
@@ -20,7 +21,10 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<MaintenanceRequest>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM MaintenanceRequest", conn);
+            using var cmd = new MySqlCommand("USP_GetAllMaintenanceRequests", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -49,8 +53,11 @@ namespace AssetManagementSystemAPIs.Services
         {
             MaintenanceRequest request = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM MaintenanceRequest WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetMaintenanceRequestById", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -78,21 +85,21 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddMaintenanceRequest(MaintenanceRequest request)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"INSERT INTO MaintenanceRequest 
-                (FromLocationID, FromSubLocationID, AssignedUserID, CategoryID, StartDate, EndDate, Frequency, Status, ManagementApprovalFilePath, Remark) 
-                VALUES 
-                (@FromLocationID, @FromSubLocationID, @AssignedUserID, @CategoryID, @StartDate, @EndDate, @Frequency, @Status, @ManagementApprovalFilePath, @Remark)", conn);
+            using var cmd = new MySqlCommand("USP_AddMaintenanceRequest", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
 
-            cmd.Parameters.AddWithValue("@FromLocationID", request.FromLocationID);
-            cmd.Parameters.AddWithValue("@FromSubLocationID", request.FromSubLocationID ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@AssignedUserID", request.AssignedUserID);
-            cmd.Parameters.AddWithValue("@CategoryID", request.CategoryID ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@StartDate", request.StartDate);
-            cmd.Parameters.AddWithValue("@EndDate", request.EndDate);
-            cmd.Parameters.AddWithValue("@Frequency", request.Frequency);
-            cmd.Parameters.AddWithValue("@Status", request.Status);
-            cmd.Parameters.AddWithValue("@ManagementApprovalFilePath", request.ManagementApprovalFilePath ?? string.Empty);
-            cmd.Parameters.AddWithValue("@Remark", request.Remark ?? string.Empty);
+            cmd.Parameters.AddWithValue("@p_FromLocationID", request.FromLocationID);
+            cmd.Parameters.AddWithValue("@p_FromSubLocationID", request.FromSubLocationID ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_AssignedUserID", request.AssignedUserID);
+            cmd.Parameters.AddWithValue("@p_CategoryID", request.CategoryID ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_StartDate", request.StartDate);
+            cmd.Parameters.AddWithValue("@p_EndDate", request.EndDate);
+            cmd.Parameters.AddWithValue("@p_Frequency", request.Frequency);
+            cmd.Parameters.AddWithValue("@p_Status", request.Status);
+            cmd.Parameters.AddWithValue("@p_ManagementApprovalFilePath", request.ManagementApprovalFilePath ?? string.Empty);
+            cmd.Parameters.AddWithValue("@p_Remark", request.Remark ?? string.Empty);
 
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
@@ -101,30 +108,22 @@ namespace AssetManagementSystemAPIs.Services
         public bool UpdateMaintenanceRequest(MaintenanceRequest request)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"UPDATE MaintenanceRequest SET 
-                FromLocationID = @FromLocationID,
-                FromSubLocationID = @FromSubLocationID,
-                AssignedUserID = @AssignedUserID,
-                CategoryID = @CategoryID,
-                StartDate = @StartDate,
-                EndDate = @EndDate,
-                Frequency = @Frequency,
-                Status = @Status,
-                ManagementApprovalFilePath = @ManagementApprovalFilePath,
-                Remark = @Remark
-                WHERE ID = @ID", conn);
+            using var cmd = new MySqlCommand("USP_UpdateMaintenanceRequest", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
 
-            cmd.Parameters.AddWithValue("@FromLocationID", request.FromLocationID);
-            cmd.Parameters.AddWithValue("@FromSubLocationID", request.FromSubLocationID ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@AssignedUserID", request.AssignedUserID);
-            cmd.Parameters.AddWithValue("@CategoryID", request.CategoryID ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@StartDate", request.StartDate);
-            cmd.Parameters.AddWithValue("@EndDate", request.EndDate);
-            cmd.Parameters.AddWithValue("@Frequency", request.Frequency);
-            cmd.Parameters.AddWithValue("@Status", request.Status);
-            cmd.Parameters.AddWithValue("@ManagementApprovalFilePath", request.ManagementApprovalFilePath ?? string.Empty);
-            cmd.Parameters.AddWithValue("@Remark", request.Remark ?? string.Empty);
-            cmd.Parameters.AddWithValue("@ID", request.ID);
+            cmd.Parameters.AddWithValue("@p_ID", request.ID);
+            cmd.Parameters.AddWithValue("@p_FromLocationID", request.FromLocationID);
+            cmd.Parameters.AddWithValue("@p_FromSubLocationID", request.FromSubLocationID ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_AssignedUserID", request.AssignedUserID);
+            cmd.Parameters.AddWithValue("@p_CategoryID", request.CategoryID ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_StartDate", request.StartDate);
+            cmd.Parameters.AddWithValue("@p_EndDate", request.EndDate);
+            cmd.Parameters.AddWithValue("@p_Frequency", request.Frequency);
+            cmd.Parameters.AddWithValue("@p_Status", request.Status);
+            cmd.Parameters.AddWithValue("@p_ManagementApprovalFilePath", request.ManagementApprovalFilePath ?? string.Empty);
+            cmd.Parameters.AddWithValue("@p_Remark", request.Remark ?? string.Empty);
 
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
@@ -133,12 +132,14 @@ namespace AssetManagementSystemAPIs.Services
         public bool DeleteMaintenanceRequest(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("DELETE FROM MaintenanceRequest WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_DeleteMaintenanceRequest", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
         }
     }
 }
-
-//pragya
+//Pragya

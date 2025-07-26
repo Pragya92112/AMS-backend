@@ -20,26 +20,15 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<TeamMember>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM TeamMember", conn);
+            using var cmd = new MySqlCommand("USP_GetAllTeamMembers", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
-                list.Add(new TeamMember
-                {
-                    ID = Convert.ToInt32(reader["ID"]),
-                    FirstName = reader["FirstName"].ToString(),
-                    LastName = reader["LastName"].ToString(),
-                    Email = reader["Email"].ToString(),
-                    PasswordHash = reader["PasswordHash"].ToString(),
-                    EmployeeCode = reader["EmployeeCode"].ToString(),
-                    Mobile = reader["Mobile"].ToString(),
-                    RoleID = Convert.ToInt32(reader["RoleID"]),
-                    Bio = reader["Bio"].ToString(),
-                    IsActive = Convert.ToBoolean(reader["IsActive"]),
-                    CreatedAt = Convert.ToDateTime(reader["CreatedAt"]),
-                    UpdatedAt = Convert.ToDateTime(reader["UpdatedAt"])
-                });
+                list.Add(MapReaderToTeamMember(reader));
             }
             return list;
         }
@@ -48,27 +37,16 @@ namespace AssetManagementSystemAPIs.Services
         {
             TeamMember user = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM TeamMember WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetTeamMemberById", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
             {
-                user = new TeamMember
-                {
-                    ID = Convert.ToInt32(reader["ID"]),
-                    FirstName = reader["FirstName"].ToString(),
-                    LastName = reader["LastName"].ToString(),
-                    Email = reader["Email"].ToString(),
-                    PasswordHash = reader["PasswordHash"].ToString(),
-                    EmployeeCode = reader["EmployeeCode"].ToString(),
-                    Mobile = reader["Mobile"].ToString(),
-                    RoleID = Convert.ToInt32(reader["RoleID"]),
-                    Bio = reader["Bio"].ToString(),
-                    IsActive = Convert.ToBoolean(reader["IsActive"]),
-                    CreatedAt = Convert.ToDateTime(reader["CreatedAt"]),
-                    UpdatedAt = Convert.ToDateTime(reader["UpdatedAt"])
-                };
+                user = MapReaderToTeamMember(reader);
             }
             return user;
         }
@@ -76,22 +54,19 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddUser(TeamMember user)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"
-                INSERT INTO TeamMember 
-                (FirstName, LastName, Email, PasswordHash, EmployeeCode, Mobile, RoleID, Bio, IsActive) 
-                VALUES 
-                (@FirstName, @LastName, @Email, @PasswordHash, @EmployeeCode, @Mobile, @RoleID, @Bio, @IsActive)
-            ", conn);
+            using var cmd = new MySqlCommand("USP_AddTeamMember", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
 
-            cmd.Parameters.AddWithValue("@FirstName", user.FirstName);
-            cmd.Parameters.AddWithValue("@LastName", user.LastName);
-            cmd.Parameters.AddWithValue("@Email", user.Email);
-            cmd.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
-            cmd.Parameters.AddWithValue("@EmployeeCode", user.EmployeeCode);
-            cmd.Parameters.AddWithValue("@Mobile", user.Mobile);
-            cmd.Parameters.AddWithValue("@RoleID", user.RoleID);
-            cmd.Parameters.AddWithValue("@Bio", user.Bio);
-            cmd.Parameters.AddWithValue("@IsActive", user.IsActive);
+            cmd.Parameters.AddWithValue("@p_FirstName", user.FirstName);
+            cmd.Parameters.AddWithValue("@p_LastName", user.LastName);
+            cmd.Parameters.AddWithValue("@p_Email", user.Email);
+            cmd.Parameters.AddWithValue("@p_PasswordHash", user.PasswordHash);
+            cmd.Parameters.AddWithValue("@p_EmployeeCode", user.EmployeeCode);
+            cmd.Parameters.AddWithValue("@p_Mobile", user.Mobile);
+            cmd.Parameters.AddWithValue("@p_RoleID", user.RoleID);
+            cmd.Parameters.AddWithValue("@p_Bio", user.Bio ?? string.Empty);
 
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
@@ -100,23 +75,21 @@ namespace AssetManagementSystemAPIs.Services
         public bool UpdateUser(TeamMember user)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"
-                UPDATE TeamMember 
-                SET FirstName = @FirstName, LastName = @LastName, Email = @Email, PasswordHash = @PasswordHash,
-                    EmployeeCode = @EmployeeCode, Mobile = @Mobile, RoleID = @RoleID, Bio = @Bio, IsActive = @IsActive
-                WHERE ID = @ID
-            ", conn);
+            using var cmd = new MySqlCommand("USP_UpdateTeamMember", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
 
-            cmd.Parameters.AddWithValue("@FirstName", user.FirstName);
-            cmd.Parameters.AddWithValue("@LastName", user.LastName);
-            cmd.Parameters.AddWithValue("@Email", user.Email);
-            cmd.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
-            cmd.Parameters.AddWithValue("@EmployeeCode", user.EmployeeCode);
-            cmd.Parameters.AddWithValue("@Mobile", user.Mobile);
-            cmd.Parameters.AddWithValue("@RoleID", user.RoleID);
-            cmd.Parameters.AddWithValue("@Bio", user.Bio);
-            cmd.Parameters.AddWithValue("@IsActive", user.IsActive);
-            cmd.Parameters.AddWithValue("@ID", user.ID);
+            cmd.Parameters.AddWithValue("@p_ID", user.ID);
+            cmd.Parameters.AddWithValue("@p_FirstName", user.FirstName);
+            cmd.Parameters.AddWithValue("@p_LastName", user.LastName);
+            cmd.Parameters.AddWithValue("@p_Email", user.Email);
+            cmd.Parameters.AddWithValue("@p_PasswordHash", user.PasswordHash);
+            cmd.Parameters.AddWithValue("@p_EmployeeCode", user.EmployeeCode);
+            cmd.Parameters.AddWithValue("@p_Mobile", user.Mobile);
+            cmd.Parameters.AddWithValue("@p_RoleID", user.RoleID);
+            cmd.Parameters.AddWithValue("@p_Bio", user.Bio ?? string.Empty);
+            cmd.Parameters.AddWithValue("@p_IsActive", user.IsActive);
 
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
@@ -125,10 +98,32 @@ namespace AssetManagementSystemAPIs.Services
         public bool DeleteUser(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("DELETE FROM TeamMember WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_DeleteTeamMember", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
+        }
+
+        private TeamMember MapReaderToTeamMember(MySqlDataReader reader)
+        {
+            return new TeamMember
+            {
+                ID = Convert.ToInt32(reader["ID"]),
+                FirstName = reader["FirstName"]?.ToString(),
+                LastName = reader["LastName"]?.ToString(),
+                Email = reader["Email"]?.ToString(),
+                PasswordHash = reader["PasswordHash"]?.ToString(),
+                EmployeeCode = reader["EmployeeCode"]?.ToString(),
+                Mobile = reader["Mobile"]?.ToString(),
+                RoleID = Convert.ToInt32(reader["RoleID"]),
+                Bio = reader["Bio"]?.ToString(),
+                IsActive = Convert.ToBoolean(reader["IsActive"]),
+                CreatedAt = Convert.ToDateTime(reader["CreatedAt"]),
+                UpdatedAt = Convert.ToDateTime(reader["UpdatedAt"])
+            };
         }
     }
 }

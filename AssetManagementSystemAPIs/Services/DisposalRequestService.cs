@@ -20,7 +20,10 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<DisposalRequest>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM DisposalRequest", conn);
+            using var cmd = new MySqlCommand("USP_GetAllDisposalRequests", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -34,8 +37,11 @@ namespace AssetManagementSystemAPIs.Services
         {
             DisposalRequest request = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM DisposalRequest WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetDisposalRequestById", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -48,67 +54,68 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddDisposalRequest(DisposalRequest disposalRequest)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"
-                INSERT INTO DisposalRequest 
-                (FromLocationID, FromSubLocationID, AssignedUserID, CategoryID, DisposalType, 
-                 DisposalDate, Status, ManagementApprovalFilePath, Remark) 
-                VALUES 
-                (@FromLocationID, @FromSubLocationID, @AssignedUserID, @CategoryID, @DisposalType, 
-                 @DisposalDate, @Status, @ManagementApprovalFilePath, @Remark)", conn);
+            using var cmd = new MySqlCommand("USP_AddDisposalRequest", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
 
-            cmd.Parameters.AddWithValue("@FromLocationID", disposalRequest.FromLocationID);
-            cmd.Parameters.AddWithValue("@FromSubLocationID", disposalRequest.FromSubLocationID ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@AssignedUserID", disposalRequest.AssignedUserID);
-            cmd.Parameters.AddWithValue("@CategoryID", disposalRequest.CategoryID ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@DisposalType", disposalRequest.DisposalType);
-            cmd.Parameters.AddWithValue("@DisposalDate", disposalRequest.DisposalDate);
-            cmd.Parameters.AddWithValue("@Status", disposalRequest.Status);
-            cmd.Parameters.AddWithValue("@ManagementApprovalFilePath", disposalRequest.ManagementApprovalFilePath ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Remark", disposalRequest.Remark ?? (object)DBNull.Value);
-
+            AddParameters(cmd, disposalRequest);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return reader["Message"].ToString() == "Disposal request created successfully";
+            }
+            return false;
         }
 
         public bool UpdateDisposalRequest(DisposalRequest disposalRequest)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"
-                UPDATE DisposalRequest SET 
-                    FromLocationID = @FromLocationID,
-                    FromSubLocationID = @FromSubLocationID,
-                    AssignedUserID = @AssignedUserID,
-                    CategoryID = @CategoryID,
-                    DisposalType = @DisposalType,
-                    DisposalDate = @DisposalDate,
-                    Status = @Status,
-                    ManagementApprovalFilePath = @ManagementApprovalFilePath,
-                    Remark = @Remark,
-                    UpdatedAt = CURRENT_TIMESTAMP
-                WHERE ID = @ID", conn);
+            using var cmd = new MySqlCommand("USP_UpdateDisposalRequest", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
 
-            cmd.Parameters.AddWithValue("@FromLocationID", disposalRequest.FromLocationID);
-            cmd.Parameters.AddWithValue("@FromSubLocationID", disposalRequest.FromSubLocationID ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@AssignedUserID", disposalRequest.AssignedUserID);
-            cmd.Parameters.AddWithValue("@CategoryID", disposalRequest.CategoryID ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@DisposalType", disposalRequest.DisposalType);
-            cmd.Parameters.AddWithValue("@DisposalDate", disposalRequest.DisposalDate);
-            cmd.Parameters.AddWithValue("@Status", disposalRequest.Status);
-            cmd.Parameters.AddWithValue("@ManagementApprovalFilePath", disposalRequest.ManagementApprovalFilePath ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Remark", disposalRequest.Remark ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@ID", disposalRequest.ID);
-
+            cmd.Parameters.AddWithValue("@p_ID", disposalRequest.ID);
+            AddParameters(cmd, disposalRequest);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return reader["Message"].ToString() == "Disposal request updated successfully";
+            }
+            return false;
         }
 
         public bool DeleteDisposalRequest(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("DELETE FROM DisposalRequest WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_DeleteDisposalRequest", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return reader["Message"].ToString() == "Disposal request deleted successfully";
+            }
+            return false;
+        }
+
+        private void AddParameters(MySqlCommand cmd, DisposalRequest disposalRequest)
+        {
+            cmd.Parameters.AddWithValue("@p_FromLocationID", disposalRequest.FromLocationID);
+            cmd.Parameters.AddWithValue("@p_FromSubLocationID", disposalRequest.FromSubLocationID ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_AssignedUserID", disposalRequest.AssignedUserID);
+            cmd.Parameters.AddWithValue("@p_CategoryID", disposalRequest.CategoryID ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_DisposalType", disposalRequest.DisposalType);
+            cmd.Parameters.AddWithValue("@p_DisposalDate", disposalRequest.DisposalDate);
+            cmd.Parameters.AddWithValue("@p_Status", disposalRequest.Status);
+            cmd.Parameters.AddWithValue("@p_ManagementApprovalFilePath", disposalRequest.ManagementApprovalFilePath ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@p_Remark", disposalRequest.Remark ?? (object)DBNull.Value);
         }
 
         private DisposalRequest ReadDisposalRequest(MySqlDataReader reader)
@@ -131,5 +138,4 @@ namespace AssetManagementSystemAPIs.Services
         }
     }
 }
-
-//pragya
+//Pragya

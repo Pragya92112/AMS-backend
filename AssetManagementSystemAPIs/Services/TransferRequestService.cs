@@ -20,7 +20,10 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<TransferRequest>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM TransferRequest", conn);
+            using var cmd = new MySqlCommand("USP_GetAllTransferRequests", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -34,8 +37,11 @@ namespace AssetManagementSystemAPIs.Services
         {
             TransferRequest request = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM TransferRequest WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetTransferRequestById", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -48,71 +54,59 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddTransferRequest(TransferRequest tr)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"INSERT INTO TransferRequest
-                (FromLocationID, FromSubLocationID, ToLocationID, ToSubLocationID, 
-                 AssignedUserID, ToUserID, CategoryID, TransferDate, 
-                 InvoiceFilePath, ManagementApprovalFilePath, Status, Remark) 
-                 VALUES 
-                (@FromLocationID, @FromSubLocationID, @ToLocationID, @ToSubLocationID,
-                 @AssignedUserID, @ToUserID, @CategoryID, @TransferDate, 
-                 @InvoiceFilePath, @ManagementApprovalFilePath, @Status, @Remark)", conn);
-
-            SetParameters(cmd, tr);
+            using var cmd = new MySqlCommand("USP_AddTransferRequest", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            SetParameters(cmd, tr, false);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            return reader.Read() && Convert.ToInt32(reader["Success"]) == 1;
         }
 
         public bool UpdateTransferRequest(TransferRequest tr)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"UPDATE TransferRequest SET 
-                FromLocationID = @FromLocationID,
-                FromSubLocationID = @FromSubLocationID,
-                ToLocationID = @ToLocationID,
-                ToSubLocationID = @ToSubLocationID,
-                AssignedUserID = @AssignedUserID,
-                ToUserID = @ToUserID,
-                CategoryID = @CategoryID,
-                TransferDate = @TransferDate,
-                InvoiceFilePath = @InvoiceFilePath,
-                ManagementApprovalFilePath = @ManagementApprovalFilePath,
-                Status = @Status,
-                Remark = @Remark
-                WHERE ID = @ID", conn);
-
-            SetParameters(cmd, tr);
-            cmd.Parameters.AddWithValue("@ID", tr.ID);
+            using var cmd = new MySqlCommand("USP_UpdateTransferRequest", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("p_ID", tr.ID);
+            SetParameters(cmd, tr, false);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            return reader.Read() && Convert.ToInt32(reader["Success"]) == 1;
         }
 
         public bool DeleteTransferRequest(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("DELETE FROM TransferRequest WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_DeleteTransferRequest", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("p_ID", id);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            return reader.Read() && Convert.ToInt32(reader["Success"]) == 1;
         }
 
-        // Helper to reduce repetition
-        private void SetParameters(MySqlCommand cmd, TransferRequest tr)
+        private void SetParameters(MySqlCommand cmd, TransferRequest tr, bool includeId)
         {
-            cmd.Parameters.AddWithValue("@FromLocationID", tr.FromLocationID);
-            cmd.Parameters.AddWithValue("@FromSubLocationID", (object?)tr.FromSubLocationID ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@ToLocationID", tr.ToLocationID);
-            cmd.Parameters.AddWithValue("@ToSubLocationID", (object?)tr.ToSubLocationID ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@AssignedUserID", tr.AssignedUserID);
-            cmd.Parameters.AddWithValue("@ToUserID", tr.ToUserID);
-            cmd.Parameters.AddWithValue("@CategoryID", (object?)tr.CategoryID ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@TransferDate", tr.TransferDate);
-            cmd.Parameters.AddWithValue("@InvoiceFilePath", (object?)tr.InvoiceFilePath ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@ManagementApprovalFilePath", (object?)tr.ManagementApprovalFilePath ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@Status", tr.Status);
-            cmd.Parameters.AddWithValue("@Remark", (object?)tr.Remark ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("p_FromLocationID", tr.FromLocationID);
+            cmd.Parameters.AddWithValue("p_FromSubLocationID", (object?)tr.FromSubLocationID ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("p_ToLocationID", tr.ToLocationID);
+            cmd.Parameters.AddWithValue("p_ToSubLocationID", (object?)tr.ToSubLocationID ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("p_AssignedUserID", tr.AssignedUserID);
+            cmd.Parameters.AddWithValue("p_ToUserID", tr.ToUserID);
+            cmd.Parameters.AddWithValue("p_CategoryID", (object?)tr.CategoryID ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("p_TransferDate", tr.TransferDate);
+            cmd.Parameters.AddWithValue("p_InvoiceFilePath", (object?)tr.InvoiceFilePath ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("p_ManagementApprovalFilePath", (object?)tr.ManagementApprovalFilePath ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("p_Status", tr.Status);
+            cmd.Parameters.AddWithValue("p_Remark", (object?)tr.Remark ?? DBNull.Value);
         }
 
-        // Helper to map DB to object
         private TransferRequest MapToTransferRequest(MySqlDataReader reader)
         {
             return new TransferRequest
@@ -136,5 +130,4 @@ namespace AssetManagementSystemAPIs.Services
         }
     }
 }
-
-//pragya
+//Pragya

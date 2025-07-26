@@ -20,21 +20,15 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<Location>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM Location ", conn);
+            using var cmd = new MySqlCommand("USP_GetAllLocations", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
-                list.Add(new Location
-                {
-                    ID = Convert.ToInt32(reader["ID"]),
-                    LocationCode = reader["LocationCode"].ToString(),
-                    LocationName = reader["LocationName"].ToString(),
-                    Latitude = reader["Latitude"] == DBNull.Value ? null : Convert.ToDecimal(reader["Latitude"]),
-                    Longitude = reader["Longitude"] == DBNull.Value ? null : Convert.ToDecimal(reader["Longitude"]),
-                    Floor = reader["Floor"].ToString(),
-                    IsActive = Convert.ToBoolean(reader["IsActive"])
-                });
+                list.Add(MapToLocation(reader));
             }
             return list;
         }
@@ -43,22 +37,16 @@ namespace AssetManagementSystemAPIs.Services
         {
             Location location = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM Location WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_GetLocationById", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
             {
-                location = new Location
-                {
-                    ID = Convert.ToInt32(reader["ID"]),
-                    LocationCode = reader["LocationCode"].ToString(),
-                    LocationName = reader["LocationName"].ToString(),
-                    Latitude = reader["Latitude"] == DBNull.Value ? null : Convert.ToDecimal(reader["Latitude"]),
-                    Longitude = reader["Longitude"] == DBNull.Value ? null : Convert.ToDecimal(reader["Longitude"]),
-                    Floor = reader["Floor"].ToString(),
-                    IsActive = Convert.ToBoolean(reader["IsActive"])
-                };
+                location = MapToLocation(reader);
             }
             return location;
         }
@@ -66,71 +54,66 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddLocation(Location location)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"INSERT INTO Location 
-                (LocationCode, LocationName, Latitude, Longitude, Floor, IsActive) 
-                VALUES 
-                (@LocationCode, @LocationName, @Latitude, @Longitude, @Floor, @IsActive)", conn);
-
-            cmd.Parameters.AddWithValue("@LocationCode", location.LocationCode);
-            cmd.Parameters.AddWithValue("@LocationName", location.LocationName);
-            cmd.Parameters.AddWithValue("@Latitude", location.Latitude ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Longitude", location.Longitude ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Floor", location.Floor);
-            cmd.Parameters.AddWithValue("@IsActive", location.IsActive);
+            using var cmd = new MySqlCommand("USP_AddLocation", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("p_LocationCode", location.LocationCode);
+            cmd.Parameters.AddWithValue("p_LocationName", location.LocationName);
+            cmd.Parameters.AddWithValue("p_Latitude", location.Latitude ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("p_Longitude", location.Longitude ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("p_Floor", location.Floor ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("p_IsActive", location.IsActive);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            return reader.Read() && Convert.ToInt32(reader["Success"]) == 1;
         }
 
         public bool UpdateLocation(Location location)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand(@"UPDATE Location SET 
-                LocationCode = @LocationCode,
-                LocationName = @LocationName,
-                Latitude = @Latitude,
-                Longitude = @Longitude,
-                Floor = @Floor,
-                IsActive = @IsActive 
-                WHERE ID = @ID", conn);
-
-            cmd.Parameters.AddWithValue("@LocationCode", location.LocationCode);
-            cmd.Parameters.AddWithValue("@LocationName", location.LocationName);
-            cmd.Parameters.AddWithValue("@Latitude", location.Latitude ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Longitude", location.Longitude ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Floor", location.Floor);
-            cmd.Parameters.AddWithValue("@IsActive", location.IsActive);
-            cmd.Parameters.AddWithValue("@ID", location.ID);
+            using var cmd = new MySqlCommand("USP_UpdateLocation", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("p_ID", location.ID);
+            cmd.Parameters.AddWithValue("p_LocationCode", location.LocationCode);
+            cmd.Parameters.AddWithValue("p_LocationName", location.LocationName);
+            cmd.Parameters.AddWithValue("p_Latitude", location.Latitude ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("p_Longitude", location.Longitude ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("p_Floor", location.Floor ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("p_IsActive", location.IsActive);
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0;
+            using var reader = cmd.ExecuteReader();
+            return reader.Read() && Convert.ToInt32(reader["Success"]) == 1;
         }
 
         public bool DeleteLocation(int id)
         {
-            try
+            using var conn = new MySqlConnection(_connStr);
+            using var cmd = new MySqlCommand("USP_DeleteLocation", conn)
             {
-                using (var conn = new MySqlConnection(_connStr))
-                {
-                    conn.Open();
-
-                    using (var cmd = new MySqlCommand("DELETE FROM Location WHERE ID = @ID", conn))
-                    {
-                        cmd.Parameters.AddWithValue("@ID", id);
-
-                        int rowsAffected = cmd.ExecuteNonQuery();
-                        return rowsAffected > 0;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                // Optionally log the exception
-                // _logger.LogError(ex, $"Error deleting location with ID: {id}", ex);
-                throw;
-            }
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("p_ID", id);
+            conn.Open();
+            using var reader = cmd.ExecuteReader();
+            return reader.Read() && Convert.ToInt32(reader["Success"]) == 1;
         }
 
+        private Location MapToLocation(MySqlDataReader reader)
+        {
+            return new Location
+            {
+                ID = Convert.ToInt32(reader["ID"]),
+                LocationCode = reader["LocationCode"].ToString(),
+                LocationName = reader["LocationName"].ToString(),
+                Latitude = reader["Latitude"] == DBNull.Value ? null : Convert.ToDecimal(reader["Latitude"]),
+                Longitude = reader["Longitude"] == DBNull.Value ? null : Convert.ToDecimal(reader["Longitude"]),
+                Floor = reader["Floor"]?.ToString(),
+                IsActive = Convert.ToBoolean(reader["IsActive"])
+            };
+        }
     }
 }
-
-
-//pragya
+//Pragya 

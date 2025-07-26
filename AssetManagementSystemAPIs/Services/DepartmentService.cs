@@ -20,7 +20,10 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<Department>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM `Department` WHERE IsActive = TRUE", conn);
+            using var cmd = new MySqlCommand("USP_Department_GetAll", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -28,7 +31,7 @@ namespace AssetManagementSystemAPIs.Services
                 list.Add(new Department
                 {
                     ID = Convert.ToInt32(reader["ID"]),
-                    DepartmentName = reader["Name"].ToString(),
+                    DepartmentName = reader["DepartmentName"].ToString(),
                     IsActive = Convert.ToBoolean(reader["IsActive"])
                 });
             }
@@ -39,8 +42,11 @@ namespace AssetManagementSystemAPIs.Services
         {
             Department department = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM `Department` WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_Department_GetById", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -48,7 +54,7 @@ namespace AssetManagementSystemAPIs.Services
                 department = new Department
                 {
                     ID = Convert.ToInt32(reader["ID"]),
-                    DepartmentName = reader["Name"].ToString(),
+                    DepartmentName = reader["DepartmentName"].ToString(),
                     IsActive = Convert.ToBoolean(reader["IsActive"])
                 };
             }
@@ -58,9 +64,12 @@ namespace AssetManagementSystemAPIs.Services
         public bool AddDepartment(Department department)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("INSERT INTO `Department` (Name, IsActive) VALUES (@Name, @IsActive)", conn);
-            cmd.Parameters.AddWithValue("@Name", department.DepartmentName);
-            cmd.Parameters.AddWithValue("@IsActive", department.IsActive);
+            using var cmd = new MySqlCommand("USP_Department_Insert", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_DepartmentName", department.DepartmentName);
+            cmd.Parameters.AddWithValue("@p_IsActive", department.IsActive);
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
         }
@@ -68,10 +77,13 @@ namespace AssetManagementSystemAPIs.Services
         public bool UpdateDepartment(Department department)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE `Department` SET Name = @Name, IsActive = @IsActive WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@Name", department.DepartmentName);
-            cmd.Parameters.AddWithValue("@IsActive", department.IsActive);
-            cmd.Parameters.AddWithValue("@ID", department.ID);
+            using var cmd = new MySqlCommand("USP_Department_Update", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", department.ID);
+            cmd.Parameters.AddWithValue("@p_DepartmentName", department.DepartmentName);
+            cmd.Parameters.AddWithValue("@p_IsActive", department.IsActive);
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
         }
@@ -79,12 +91,13 @@ namespace AssetManagementSystemAPIs.Services
         public bool DeleteDepartment(int id)
         {
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("UPDATE `Department` SET IsActive = FALSE WHERE ID = @ID", conn);
-            cmd.Parameters.AddWithValue("@ID", id);
+            using var cmd = new MySqlCommand("USP_Department_Delete", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
             return cmd.ExecuteNonQuery() > 0;
         }
     }
 }
-
-//pragya

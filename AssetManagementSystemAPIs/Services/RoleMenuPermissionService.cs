@@ -20,8 +20,10 @@ namespace AssetManagementSystemAPIs.Services
         {
             var list = new List<RoleMenuPermission>();
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM RoleMenuPermission WHERE RoleID = @RoleID", conn);
-            cmd.Parameters.AddWithValue("@RoleID", roleId);
+            using var cmd = new MySqlCommand("USP_GetRoleMenuPermissions", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@p_RoleID", roleId);
+
             conn.Open();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -48,22 +50,22 @@ namespace AssetManagementSystemAPIs.Services
 
             try
             {
-                var deleteCmd = new MySqlCommand("DELETE FROM RoleMenuPermission WHERE RoleID = @RoleID", conn, transaction);
-                deleteCmd.Parameters.AddWithValue("@RoleID", roleId);
+                var deleteCmd = new MySqlCommand("USP_DeleteRolePermissions", conn, transaction);
+                deleteCmd.CommandType = System.Data.CommandType.StoredProcedure;
+                deleteCmd.Parameters.AddWithValue("@p_RoleID", roleId);
                 deleteCmd.ExecuteNonQuery();
 
                 foreach (var perm in permissions)
                 {
-                    var insertCmd = new MySqlCommand(@"
-                        INSERT INTO RoleMenuPermission (RoleID, MenuID, CanView, CanAdd, CanEdit, CanDelete)
-                        VALUES (@RoleID, @MenuID, @CanView, @CanAdd, @CanEdit, @CanDelete)", conn, transaction);
+                    var insertCmd = new MySqlCommand("USP_InsertRolePermission", conn, transaction);
+                    insertCmd.CommandType = System.Data.CommandType.StoredProcedure;
 
-                    insertCmd.Parameters.AddWithValue("@RoleID", roleId);
-                    insertCmd.Parameters.AddWithValue("@MenuID", perm.MenuID);
-                    insertCmd.Parameters.AddWithValue("@CanView", perm.CanView);
-                    insertCmd.Parameters.AddWithValue("@CanAdd", perm.CanAdd);
-                    insertCmd.Parameters.AddWithValue("@CanEdit", perm.CanEdit);
-                    insertCmd.Parameters.AddWithValue("@CanDelete", perm.CanDelete);
+                    insertCmd.Parameters.AddWithValue("@p_RoleID", roleId);
+                    insertCmd.Parameters.AddWithValue("@p_MenuID", perm.MenuID);
+                    insertCmd.Parameters.AddWithValue("@p_CanView", perm.CanView);
+                    insertCmd.Parameters.AddWithValue("@p_CanAdd", perm.CanAdd);
+                    insertCmd.Parameters.AddWithValue("@p_CanEdit", perm.CanEdit);
+                    insertCmd.Parameters.AddWithValue("@p_CanDelete", perm.CanDelete);
                     insertCmd.ExecuteNonQuery();
                 }
 
@@ -77,39 +79,15 @@ namespace AssetManagementSystemAPIs.Services
             }
         }
 
-
-
-
-
         public List<RoleMenuPermissionView> GetRoleMenuPermissionsWithMenuNames(int roleId)
         {
             var list = new List<RoleMenuPermissionView>();
-
             using var conn = new MySqlConnection(_connStr);
+            using var cmd = new MySqlCommand("USP_GetRoleMenuPermissionsWithNames", conn);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@p_RoleID", roleId);
+
             conn.Open();
-
-            string query = @"
-        SELECT 
-            mm.ID AS MenuID,
-            mm.MenuName,
-            mm.ParentID,
-            IFNULL(rmp.CanView, FALSE) AS CanView,
-            IFNULL(rmp.CanAdd, FALSE) AS CanAdd,
-            IFNULL(rmp.CanEdit, FALSE) AS CanEdit,
-            IFNULL(rmp.CanDelete, FALSE) AS CanDelete
-        FROM 
-            MenuMaster mm
-        LEFT JOIN 
-            RoleMenuPermission rmp 
-            ON mm.ID = rmp.MenuID AND rmp.RoleID = @RoleID
-        WHERE 
-            mm.IsActive = TRUE
-        ORDER BY 
-            mm.ParentID, mm.DisplayOrder;";
-
-            using var cmd = new MySqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@RoleID", roleId);
-
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
@@ -127,7 +105,6 @@ namespace AssetManagementSystemAPIs.Services
 
             return list;
         }
-
     }
 }
-// ujjwal
+//Ujjwal
