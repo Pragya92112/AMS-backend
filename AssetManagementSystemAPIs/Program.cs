@@ -74,6 +74,8 @@ builder.Services.AddScoped<IDisposalRequestService, DisposalRequestService>();
 builder.Services.AddScoped<IMaintenanceRequestService, MaintenanceRequestService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<IPriorityService, PriorityService>();
+builder.Services.AddScoped<IMailTemplateService, MailTemplateService>();
+builder.Services.AddScoped<IOrderStatusService, OrderStatusService>();
 
 
 // 🌐 Enable CORS
