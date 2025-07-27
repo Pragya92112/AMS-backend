@@ -32,8 +32,8 @@ namespace AssetManagementSystemAPIs.Services
                 {
                     ID = Convert.ToInt32(reader["ID"]),
                     FinancialYearName = reader["FinancialYearName"].ToString(),
-                    YearStart = Convert.ToDateTime(reader["YearStart"]),
-                    YearEnd = Convert.ToDateTime(reader["YearEnd"]),
+                    YearStart = reader["YearStart"].ToString(),  // changed
+                    YearEnd = reader["YearEnd"].ToString(),      // changed
                     IsActive = Convert.ToBoolean(reader["IsActive"])
                 });
             }
@@ -57,8 +57,8 @@ namespace AssetManagementSystemAPIs.Services
                 {
                     ID = Convert.ToInt32(reader["ID"]),
                     FinancialYearName = reader["FinancialYearName"].ToString(),
-                    YearStart = Convert.ToDateTime(reader["YearStart"]),
-                    YearEnd = Convert.ToDateTime(reader["YearEnd"]),
+                    YearStart = reader["YearStart"].ToString(),  // changed
+                    YearEnd = reader["YearEnd"].ToString(),      // changed
                     IsActive = Convert.ToBoolean(reader["IsActive"])
                 };
             }
@@ -73,8 +73,8 @@ namespace AssetManagementSystemAPIs.Services
                 CommandType = System.Data.CommandType.StoredProcedure
             };
             cmd.Parameters.AddWithValue("@p_FinancialYearName", year.FinancialYearName);
-            cmd.Parameters.AddWithValue("@p_YearStart", year.YearStart);
-            cmd.Parameters.AddWithValue("@p_YearEnd", year.YearEnd);
+            cmd.Parameters.AddWithValue("@p_YearStart", year.YearStart);  // changed
+            cmd.Parameters.AddWithValue("@p_YearEnd", year.YearEnd);      // changed
             cmd.Parameters.AddWithValue("@p_IsActive", year.IsActive);
             conn.Open();
             using var reader = cmd.ExecuteReader();
@@ -95,8 +95,8 @@ namespace AssetManagementSystemAPIs.Services
             };
             cmd.Parameters.AddWithValue("@p_ID", year.ID);
             cmd.Parameters.AddWithValue("@p_FinancialYearName", year.FinancialYearName);
-            cmd.Parameters.AddWithValue("@p_YearStart", year.YearStart);
-            cmd.Parameters.AddWithValue("@p_YearEnd", year.YearEnd);
+            cmd.Parameters.AddWithValue("@p_YearStart", year.YearStart);  // changed
+            cmd.Parameters.AddWithValue("@p_YearEnd", year.YearEnd);      // changed
             cmd.Parameters.AddWithValue("@p_IsActive", year.IsActive);
             conn.Open();
             using var reader = cmd.ExecuteReader();
@@ -127,4 +127,4 @@ namespace AssetManagementSystemAPIs.Services
         }
     }
 }
-//pragya
+//Pragya
