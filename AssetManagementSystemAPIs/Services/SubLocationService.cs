@@ -137,6 +137,37 @@ namespace AssetManagementSystemAPIs.Services
             }
             return false;
         }
+
+
+
+        public IEnumerable<SubLocation> GetSubLocationsByLocationId(int locationId)
+        {
+            var list = new List<SubLocation>();
+            using var conn = new MySqlConnection(_connStr);
+            using var cmd = new MySqlCommand("USP_GetSubLocationsByLocationID", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@p_LocationID", locationId);
+            conn.Open();
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                list.Add(new SubLocation
+                {
+                    ID = Convert.ToInt32(reader["ID"]),
+                    LocationID = Convert.ToInt32(reader["LocationID"]),
+                    Code = reader["Code"].ToString(),
+                    SubLocationName = reader["SubLocationName"].ToString(),
+                    Latitude = reader["Latitude"] == DBNull.Value ? null : Convert.ToDecimal(reader["Latitude"]),
+                    Longitude = reader["Longitude"] == DBNull.Value ? null : Convert.ToDecimal(reader["Longitude"]),
+                    Floor = reader["Floor"].ToString(),
+                    IsActive = Convert.ToBoolean(reader["IsActive"])
+                });
+            }
+            return list;
+        }
+
     }
 }
 //Pragya

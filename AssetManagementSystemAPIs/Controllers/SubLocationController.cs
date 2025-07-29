@@ -70,6 +70,16 @@ namespace AssetManagementSystemAPIs.Controllers
                 ? Ok(new { success = true, message = "SubLocation deleted successfully" })
                 : BadRequest(new { success = false, message = "Failed to delete sublocation" });
         }
+
+
+        [HttpGet("GetSubLocationsByLocationId/{locationId}")]
+        [PermissionAuthorize("Sub Location", "View")]
+        public IActionResult GetSubLocationsByLocationId(int locationId)
+        {
+            var subLocations = _subLocationService.GetSubLocationsByLocationId(locationId);
+            return Ok(new { success = true, data = subLocations });
+        }
+
     }
 }
 //Pragya
