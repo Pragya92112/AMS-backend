@@ -23,7 +23,7 @@ namespace AssetManagementSystemAPIs.Services
         {
             TeamMember user = null;
             using var conn = new MySqlConnection(_connStr);
-            using var cmd = new MySqlCommand("SELECT * FROM TeamMember WHERE Email = @Email AND PasswordHash = @Password", conn);
+            using var cmd = new MySqlCommand("SELECT tm.* \r\nFROM TeamMember tm\r\nJOIN Role r ON tm.RoleID = r.ID\r\nWHERE tm.Email = @Email \r\n  AND tm.PasswordHash = @Password\r\n  AND r.IsActive = TRUE \r\n  AND r.IsDeleted = FALSE;\r\n", conn);
             cmd.Parameters.AddWithValue("@Email", email);
             cmd.Parameters.AddWithValue("@Password", password);
             conn.Open();

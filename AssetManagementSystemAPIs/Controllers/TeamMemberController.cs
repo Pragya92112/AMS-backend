@@ -17,7 +17,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("GetAll")]
-        [PermissionAuthorize("TeamMember", "View")]
+        [PermissionAuthorize("Users", "View")]
         public IActionResult GetAll()
         {
             var data = _service.GetAllUsers();
@@ -25,7 +25,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("Get/{id}")]
-        [PermissionAuthorize("TeamMember", "View")]
+        [PermissionAuthorize("Users", "View")]
         public IActionResult Get(int id)
         {
             var data = _service.GetUserById(id);
@@ -36,7 +36,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpPost("Add")]
-        [PermissionAuthorize("TeamMember", "Add")]
+        [PermissionAuthorize("Users", "Add")]
         public IActionResult Add([FromBody] TeamMember user)
         {
             if (string.IsNullOrEmpty(user.Email))
@@ -49,7 +49,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpPut("Update")]
-        [PermissionAuthorize("TeamMember", "Edit")]
+        [PermissionAuthorize("Users", "Edit")]
         public IActionResult Update([FromBody] TeamMember user)
         {
             if (user.ID <= 0)
@@ -62,7 +62,7 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpDelete("Delete/{id}")]
-        [PermissionAuthorize("TeamMember", "Delete")]
+        [PermissionAuthorize("Users", "Delete")]
         public IActionResult Delete(int id)
         {
             var result = _service.DeleteUser(id);
