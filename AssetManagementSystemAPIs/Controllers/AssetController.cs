@@ -70,6 +70,15 @@ namespace AssetManagementSystemAPIs.Controllers
                 ? Ok(new { success = true, message = "Asset deleted successfully" })
                 : BadRequest(new { success = false, message = "Failed to delete asset" });
         }
+
+        [HttpGet("GetAllAssetsWithDetails")]
+        [PermissionAuthorize("Asset List", "View")]
+        public IActionResult GetAllAssetsWithDetails()
+        {
+            var assets = _assetService.GetAllAssetsWithDetails();
+            return Ok(new { success = true, data = assets });
+        }
+
     }
 }
 //pragya

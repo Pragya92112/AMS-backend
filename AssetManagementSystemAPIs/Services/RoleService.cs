@@ -110,14 +110,17 @@ namespace AssetManagementSystemAPIs.Services
             };
             cmd.Parameters.AddWithValue("@p_ID", id);
             conn.Open();
+
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
             {
-                var message = reader["Message"].ToString();
-                return message == "Role deleted successfully";
+                int success = Convert.ToInt32(reader["Success"]);
+                return success == 1;
             }
+
             return false;
         }
+
 
     }
 }

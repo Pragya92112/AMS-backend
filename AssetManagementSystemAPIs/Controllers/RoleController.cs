@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using AssetManagementSystemAPIs.Interfaces;
-using AssetManagementSystemAPIs.Entities;
+﻿using AssetManagementSystemAPIs.Entities;
 using AssetManagementSystemAPIs.Helpers;
+using AssetManagementSystemAPIs.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AssetManagementSystemAPIs.Controllers
 {
@@ -25,7 +26,8 @@ namespace AssetManagementSystemAPIs.Controllers
         }
 
         [HttpGet("GetRoleById/{id}")]
-        [PermissionAuthorize("Role & Permission", "View")]
+        [Authorize]
+
         public IActionResult GetRoleById(int id)
         {
             var role = _roleService.GetRoleById(id);

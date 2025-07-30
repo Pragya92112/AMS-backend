@@ -186,6 +186,81 @@ namespace AssetManagementSystemAPIs.Services
                 AccumulatedDepreciation = Convert.ToDecimal(reader["AccumulatedDepreciation"])
             };
         }
+
+
+        public IEnumerable<AssetDetailsDTO> GetAllAssetsWithDetails()
+        {
+            var list = new List<AssetDetailsDTO>();
+            using var conn = new MySqlConnection(_connStr);
+            using var cmd = new MySqlCommand("USP_GetAllAssetsWithJoins", conn)
+            {
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
+            conn.Open();
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                DateTime? endOfLife = DateTime.TryParse(reader["EndOfLife"]?.ToString(), out var parsedEndOfLife) ? parsedEndOfLife : (DateTime?)null;
+                DateTime? capDate = DateTime.TryParse(reader["CapitalizationDate"]?.ToString(), out var parsedCapDate) ? parsedCapDate : (DateTime?)null;
+                DateTime? yearStart = DateTime.TryParse(reader["YearStart"]?.ToString(), out var parsedYearStart) ? parsedYearStart : (DateTime?)null;
+                DateTime? yearEnd = DateTime.TryParse(reader["YearEnd"]?.ToString(), out var parsedYearEnd) ? parsedYearEnd : (DateTime?)null;
+
+                list.Add(new AssetDetailsDTO
+                {
+                    AssetID = Convert.ToInt32(reader["AssetID"]),
+                    AssetName = reader["AssetName"].ToString(),
+                    AssetNumberMD = reader["AssetNumberMD"].ToString(),
+                    AssetNumberHP = reader["AssetNumberHP"].ToString(),
+                    SerialNumber = reader["SerialNumber"].ToString(),
+                    Make = reader["Make"].ToString(),
+                    ModelNumber = reader["ModelNumber"].ToString(),
+                    Life = reader["Life"].ToString(),
+                    AssetLife = reader["AssetLife"].ToString(),
+                    EndOfLife = endOfLife,
+                    VendorName = reader["VendorName"].ToString(),
+                    Taggability = reader["Taggability"].ToString(),
+                    TagNumber = reader["TagNumber"].ToString(),
+                    EPC = reader["EPC"].ToString(),
+                    MatchingStatus = reader["MatchingStatus"].ToString(),
+                    AssetDescription = reader["AssetDescription"].ToString(),
+                    Remarks = reader["Remarks"].ToString(),
+                    ClientRemarks = reader["ClientRemarks"].ToString(),
+                    CapitalizationDate = capDate,
+                    BusinessArea = reader["BusinessArea"].ToString(),
+                    Quantity = Convert.ToInt32(reader["Quantity"]),
+                    OpeningGrossValue = Convert.ToDecimal(reader["OpeningGrossValue"]),
+                    AdditionalCapitalizationValue = Convert.ToDecimal(reader["AdditionalCapitalizationValue"]),
+                    TotalDepreciableValue = Convert.ToDecimal(reader["TotalDepreciableValue"]),
+                    DepreciationLastYear = Convert.ToDecimal(reader["DepreciationLastYear"]),
+                    WDVLastYear = Convert.ToDecimal(reader["WDVLastYear"]),
+                    Depreciation = Convert.ToDecimal(reader["Depreciation"]),
+                    AdditionalDepreciation = Convert.ToDecimal(reader["AdditionalDepreciation"]),
+                    AccumulatedDepreciation = Convert.ToDecimal(reader["AccumulatedDepreciation"]),
+
+                    FinancialYearName = reader["FinancialYearName"].ToString(),
+                    YearStart = yearStart,
+                    YearEnd = yearEnd,
+
+                    LocationName = reader["LocationName"].ToString(),
+                    LocationCode = reader["LocationCode"].ToString(),
+
+                    SubLocationName = reader["SubLocationName"].ToString(),
+                    SubLocationCode = reader["SubLocationCode"].ToString(),
+
+                    CategoryName = reader["CategoryName"].ToString(),
+                    CategoryCode = reader["CategoryCode"].ToString(),
+
+                    AssignedUserFullName = $"{reader["FirstName"]} {reader["LastName"]}",
+                    AssignedUserEmail = reader["Email"].ToString(),
+
+                    ConditionName = reader["ConditionName"]?.ToString()
+                });
+            }
+            return list;
+        }
+
+
+
     }
 }
 //Pragya
